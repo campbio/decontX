@@ -124,6 +124,16 @@ names of \code{filtered_counts}.}
 \code{decontaminated_counts}.}
 \item{background_counts}{The part from the model's background
 component, a matrix like \code{decontaminated_counts}.}
+\item{droplet_fractions}{The share of each droplet's total count in
+each part: a droplet x 3 matrix with the columns \code{native},
+\code{ambient} and \code{background}, rows named by the column
+names of \code{filtered_counts}, if it has them. Each row adds up
+to 1. The \code{ambient} column is the counterpart of decontX's
+contamination.}
+\item{adt_fractions}{The same shares for each ADT, over all
+droplets: an ADT x 3 matrix with the same columns, rows named by the
+row names of \code{filtered_counts}, if it has them. An ADT with no
+counts in any droplet gets NaN.}
 \item{parameters}{A list of the model's estimates:
 \code{delta_sd} and \code{background_sd}, the values of
 \code{deltaSd} and \code{backgroundSd} used;
@@ -164,4 +174,8 @@ out <- decontPro(counts, cellTypes, background = emptyDroplets)
 
 # The decontaminated counts
 decontaminatedCounts <- out$decontaminated_counts
+
+# The share of each droplet's counts that is native, ambient or
+# background
+out$droplet_fractions
 }

@@ -183,6 +183,8 @@ names(decontResult)
   cell's own proteins.
 - `ambient_counts`: the ambient part.
 - `background_counts`: the background part.
+- `droplet_fractions`, `adt_fractions`: the share of each droplet's counts,
+  and of each ADT's counts, in each part, described below.
 
 The three count matrices have one row per ADT and one column per droplet,
 with the row and column names of the input. Each count is split into the
@@ -198,14 +200,26 @@ summedParts <- decontResult$decontaminated_counts +
 all.equal(summedParts, adtCounts)
 ```
 
-The share of all counts that DecontPro called ambient or background:
+`droplet_fractions` gives the share of each droplet's counts that
+DecontPro called native, ambient or background, with one row per droplet
+and one column per part. Each row adds up to 1. The `ambient` column is
+the counterpart of DecontX's contamination:
 
-```{r output_share}
-# Share of all counts called ambient
-sum(decontResult$ambient_counts) / sum(adtCounts)
+```{r output_droplet_fractions}
+# The shares of the first droplets
+head(decontResult$droplet_fractions)
 
-# Share of all counts called background
-sum(decontResult$background_counts) / sum(adtCounts)
+# The spread of the ambient share across droplets
+summary(decontResult$droplet_fractions[, "ambient"])
+```
+
+`adt_fractions` gives the same shares for each ADT, over all droplets.
+With the default priors, most of each ADT's counts stay native here; the
+next section tunes the priors to remove more:
+
+```{r output_adt_fractions}
+# The shares of each ADT, rounded
+round(decontResult$adt_fractions, 2)
 ```
 
 `decontResult$parameters` holds:

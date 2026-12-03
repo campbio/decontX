@@ -1,3 +1,13 @@
+# decontX 1.11.42
+
+* `decontPro()` now also returns the share of each droplet's counts, and
+of each ADT's counts over all droplets, that it calls native, ambient
+and background: `droplet_fractions` and `adt_fractions`, matrices with
+the columns `native`, `ambient` and `background`, whose rows add up to
+1 (an ADT with no counts gets NaN). The `ambient` column of
+`droplet_fractions` is the counterpart of decontX's contamination. The
+other elements of the result are unchanged (#149).
+
 # decontX 1.11.41
 
 * `decontPro()` results no longer depend on the names of the cell-type

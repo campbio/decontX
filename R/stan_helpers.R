@@ -152,6 +152,32 @@
   processed_stan[["decontaminated_counts"]] <- decontaminated_counts
   processed_stan[["ambient_counts"]] <- ambient_counts
   processed_stan[["background_counts"]] <- background_counts
+  processed_stan <- c(processed_stan, .decontProFractions(
+    decontaminated_counts, ambient_counts, background_counts, dat$counts
+  ))
 
   processed_stan
+}
+
+
+#' The share of each droplet's and each ADT's counts in each part (#149)
+#'
+#' @param native,ambient,background The three parts of the counts.
+#' @param counts The counts they split.
+#'
+#' @return A list of \code{droplet_fractions} (droplet x part) and
+#'   \code{adt_fractions} (ADT x part), each row summing to 1. An ADT
+#'   with no counts gets NaN.
+#' @noRd
+.decontProFractions <- function(native, ambient, background, counts) {
+  parts <- c("native", "ambient", "background")
+  dropletFractions <- cbind(
+    colSums(native), colSums(ambient), colSums(background)
+  ) / colSums(counts)
+  adtFractions <- cbind(
+    rowSums(native), rowSums(ambient), rowSums(background)
+  ) / rowSums(counts)
+  colnames(dropletFractions) <- parts
+  colnames(adtFractions) <- parts
+  list(droplet_fractions = dropletFractions, adt_fractions = adtFractions)
 }
