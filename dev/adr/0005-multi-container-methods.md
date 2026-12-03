@@ -159,7 +159,10 @@ TreeSummarizedExperiment and 40 packages); the
 - The name of decontPro's output assay or layer for Seurat and AnnData
   (the plan sets `decontPro` for SCE and leaves the final name here).
 - Where decontPro's other outputs (ambient and background matrices,
-  parameters) live for each class.
+  parameters) live for each class. The per-droplet fractions
+  (`droplet_fractions`, #149) are per-cell results, like decontX's
+  contamination, so they would go in the cell metadata (`colData`,
+  `meta.data`, `obs`); `adt_fractions` is per feature.
 - Whether SeuratObject moves to Suggests (A5-09; low priority, about
   110 MB at load).
 - The exact ExperimentSubset release used as the Suggests floor.
