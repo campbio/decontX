@@ -19,6 +19,14 @@ test_that("decontPro splits the counts from one compact Stan fit", {
     out$background_counts
   expect_equal(matsum, p$counts)
 
+  # So the fractions of each droplet and of each ADT add up to 1 (#149)
+  expect_equal(
+    rowSums(out$droplet_fractions), setNames(rep(1, 8), colnames(p$counts))
+  )
+  expect_equal(
+    rowSums(out$adt_fractions), setNames(rep(1, 10), rownames(p$counts))
+  )
+
   # Issue #46: rstan's vb defaults to 1000 draws of every parameter, and
   # delta/background have one value per ADT x droplet, so 215 x 52222 data
   # produced a ~215 GB temp CSV. decontPro only uses the approximation
@@ -57,6 +65,18 @@ test_that("decontPro splits each count by the estimated rates", {
   expect_equal(out$ambient_counts, matrix(c(0, 0, 8, 4, 3, 12), 2))
   expect_equal(out$background_counts, matrix(c(0, 8, 0, 0, 0, 0), 2))
 
+  # Each droplet's and each ADT's total split into the three parts (#149).
+  # Droplet totals are 18, 12 and 28; ADT totals are 26 and 32
+  parts <- c("native", "ambient", "background")
+  expect_equal(out$droplet_fractions, matrix(
+    c(10 / 18, 0, 13 / 28, 0, 1, 15 / 28, 8 / 18, 0, 0),
+    nrow = 3, dimnames = list(NULL, parts)
+  ))
+  expect_equal(out$adt_fractions, matrix(
+    c(15 / 26, 8 / 32, 11 / 26, 16 / 32, 0, 8 / 32),
+    nrow = 2, dimnames = list(NULL, parts)
+  ))
+
   params <- out$parameters
   expect_named(params, c(
     "delta_sd", "background_sd", "r_est", "p_est", "delta_est",
@@ -94,7 +114,8 @@ test_that("decontPro names the estimates by ADT and droplet", {
     background_mean = array(c(0.4, 0.5))
   )
   fit <- methods::new("stanfit", sim = list(est = est))
-  params <- .processStanVbOut(fit, dat)$parameters
+  out <- .processStanVbOut(fit, dat)
+  params <- out$parameters
 
   expect_identical(dimnames(params$r_est), list(c("B", "T"), adts))
   expect_identical(dimnames(params$delta_est), list(adts, droplets))
@@ -104,6 +125,35 @@ test_that("decontPro names the estimates by ADT and droplet", {
   # Values are unchanged
   expect_identical(unname(params$delta_est), t(est$delta))
   expect_identical(unname(params$background_est), est$background)
+  # The fractions are named by droplet and by ADT (#149)
+  parts <- c("native", "ambient", "background")
+  expect_identical(dimnames(out$droplet_fractions), list(droplets, parts))
+  expect_identical(dimnames(out$adt_fractions), list(adts, parts))
+})
+
+test_that("decontPro gives NaN fractions for an ADT with no counts", {
+  # 3 ADTs x 2 droplets, one cell type; ADT 3 has no counts (#149)
+  counts <- matrix(c(4, 4, 0, 2, 6, 0), nrow = 3)
+  dat <- list(
+    N = 3, M = 2, counts = counts, OC = c(8, 8),
+    p = c(0.4, 0.4, 0.2), cell_type = c(1, 1),
+    cell_type_labels = "A", cell_type_order = 1,
+    delta_sd = 0.1, background_sd = 0.2
+  )
+  est <- list(
+    r = rbind(c(0.5, 0.3, 0.2)),
+    delta = matrix(0.5, nrow = 2, ncol = 3),
+    delta_mean = 0.5,
+    background = matrix(0, nrow = 3, ncol = 2),
+    background_mean = 0
+  )
+  fit <- methods::new("stanfit", sim = list(est = est))
+  out <- .processStanVbOut(fit, dat)
+
+  expect_true(all(is.nan(out$adt_fractions[3, ])))
+  expect_false(anyNA(out$adt_fractions[1:2, ]))
+  # The droplets still have counts, so their fractions are defined
+  expect_equal(rowSums(out$droplet_fractions), c(1, 1))
 })
 
 test_that("decontPro results match a Stan fit with default output draws", {
