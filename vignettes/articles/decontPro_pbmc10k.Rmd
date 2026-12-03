@@ -11,7 +11,7 @@ knitr::knit("decontPro_pbmc10k.Rmd.orig", "decontPro_pbmc10k.Rmd") -->
 
 
 
-*Computed with decontX 1.11.41 on 2026-11-27.
+*Computed with decontX 1.11.42 on 2026-12-02.
 The code below downloads about 200 MB and takes about ten minutes to
 run.*
 
@@ -336,15 +336,18 @@ rbind(default = share(default), withEmpty = share(withEmpty))
 #> withEmpty   0.137      0.093    0.23
 ```
 
-And the share of each ADT's counts that each run removes:
+DecontPro also returns these shares for each droplet
+(`droplet_fractions`) and for each ADT over all droplets
+(`adt_fractions`). The share of each ADT's counts that a run removes is
+all but its native share:
 
 
 ``` r
-# The share of each ADT's counts that a run removed
-removed <- function(fit) {
-  1 - rowSums(fit$decontaminated_counts) / rowSums(cells)
-}
-round(cbind(default = removed(default), withEmpty = removed(withEmpty)), 2)
+# The share of each ADT's counts that a run removed: all but the native
+# share in adt_fractions
+removedDefault <- 1 - default$adt_fractions[, "native"]
+removedWithEmpty <- 1 - withEmpty$adt_fractions[, "native"]
+round(cbind(default = removedDefault, withEmpty = removedWithEmpty), 2)
 #>               default withEmpty
 #> CD3              0.20      0.07
 #> CD4              0.20      0.05
@@ -434,8 +437,9 @@ table(coarseType)
 #>             B CD14 monocyte         mixed            NK             T 
 #>           600          1792           701           946          3825
 coarse <- decontPro(cells, coarseType, verbose = FALSE)
+removedCoarse <- 1 - coarse$adt_fractions[, "native"]
 round(cbind(
-  fineLabels = removed(default), coarseLabels = removed(coarse)
+  fineLabels = removedDefault, coarseLabels = removedCoarse
 )[c("CD3", "CD4", "CD8a", "CD45RA", "CD45RO"), ], 2)
 #>        fineLabels coarseLabels
 #> CD3          0.20         0.39
@@ -508,7 +512,7 @@ sessionInfo()
 #>  [7] IRanges_2.47.5              S4Vectors_0.51.10          
 #>  [9] BiocGenerics_0.59.12        generics_0.1.4             
 #> [11] MatrixGenerics_1.25.0       matrixStats_1.5.0          
-#> [13] DropletTestFiles_1.22.0     decontX_1.11.41            
+#> [13] DropletTestFiles_1.22.0     decontX_1.11.42            
 #> 
 #> loaded via a namespace (and not attached):
 #>   [1] DBI_1.3.0                 gridExtra_2.3.1          
