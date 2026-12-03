@@ -214,8 +214,8 @@ summary(decontResult$droplet_fractions[, "ambient"])
 ```
 
 `adt_fractions` gives the same shares for each ADT, over all droplets.
-ADTs that cells don't express, such as isotype controls, should be mostly
-ambient or background:
+With the default priors, most of each ADT's counts stay native here; the
+next section tunes the priors to remove more:
 
 ```{r output_adt_fractions}
 # The shares of each ADT, rounded

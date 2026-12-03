@@ -19,6 +19,11 @@ test_that("decontPro splits the counts from one compact Stan fit", {
     out$background_counts
   expect_equal(matsum, p$counts)
 
+  # The fractions come after the existing elements, which keep their order
+  expect_named(out, c(
+    "parameters", "decontaminated_counts", "ambient_counts",
+    "background_counts", "droplet_fractions", "adt_fractions"
+  ))
   # So the fractions of each droplet and of each ADT add up to 1 (#149)
   expect_equal(
     rowSums(out$droplet_fractions), setNames(rep(1, 8), colnames(p$counts))

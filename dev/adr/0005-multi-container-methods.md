@@ -162,7 +162,8 @@ TreeSummarizedExperiment and 40 packages); the
   parameters) live for each class. The per-droplet fractions
   (`droplet_fractions`, #149) are per-cell results, like decontX's
   contamination, so they would go in the cell metadata (`colData`,
-  `meta.data`, `obs`); `adt_fractions` is per feature.
+  `meta.data`, `obs`), and the per-ADT `adt_fractions` in the feature
+  metadata (`rowData`, the assay's feature metadata, `var`).
 - Whether SeuratObject moves to Suggests (A5-09; low priority, about
   110 MB at load).
 - The exact ExperimentSubset release used as the Suggests floor.
