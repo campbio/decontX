@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-03)
 
 ## Context
 
@@ -149,16 +149,17 @@ transform adds K x (N - 1) scalar operations per gradient, small next to
 the N x M likelihood terms; on the simulation, a fit took 158 seconds
 with it and 160 without.
 
-A fix on the release branch, `RELEASE_3_24` (1.12.x), would reproduce
-1.10.0's numbers exactly, since that branch still starts `r` at random
-and the hand-written transform matches Stan 2.32 to every printed digit.
-Whether to port it is the maintainer's call, after the release sync in
-#155.
+The fix goes to devel, which becomes Bioconductor 3.25 (1.13.x), and is
+ported to the release branch `RELEASE_3_24` (1.12.x), so that users of
+the current release get it (maintainer, 2026-12-03). On `RELEASE_3_24`
+it reproduces 1.10.0's numbers exactly, since that branch still starts
+`r` at random and the hand-written transform matches Stan 2.32 to every
+printed digit. How devel's change reaches the Bioconductor devel branch
+depends on the release sync in #155.
 
-Out of scope, to be filed as issues: the weak separation of ambient and
-background (on the simulation every fit, 1.10.0 included, calls about
-2% ambient and 13% background where the truth is 15% and 3%), and
-the suggestions in #153 to expose more ADVI settings and to warn when
-most counts are removed.
+Two suggestions from #153 are out of scope. More of ADVI's settings
+(`tol_rel_obj`, `eta`, `algorithm`) stay unexposed: `"fullrank"` can't
+run at decontPro's size, and nothing shows that changing the others
+improves a fit. A warning when most counts are removed is #156.
 
 decontPro isn't used by celda or singleCellTK, so they are unaffected.
