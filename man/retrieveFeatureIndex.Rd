@@ -14,20 +14,23 @@ retrieveFeatureIndex(
 }
 \arguments{
 \item{features}{Character vector of feature names to find in the rows of
-\code{x}.}
+\code{x}. Features that are \code{NA} never match.}
 
-\item{x}{A data.frame, matrix, or \linkS4class{SingleCellExperiment}
+\item{x}{A data.frame, matrix, or
+\linkS4class[SingleCellExperiment]{SingleCellExperiment}
 object to search.}
 
-\item{by}{Character. Where to search for features in \code{x}. If set to
-\code{"rownames"} then the features will be searched for among
-\code{rownames(x)}. If \code{x} inherits from class
-\linkS4class{SummarizedExperiment}, then \code{by} can be one of the
+\item{by}{A single character string. Where to search for features in
+\code{x}. If set to \code{"rownames"} then the features will be searched
+for among \code{rownames(x)}. If \code{x} inherits from class
+\linkS4class[SummarizedExperiment]{SummarizedExperiment}, then \code{by}
+can be one of the
 fields in the row annotation data.frame (i.e. one of
-\code{colnames(rowData(x))}).}
+\code{colnames(rowData(x))}). Default \code{"rownames"}.}
 
 \item{exactMatch}{Boolean. Whether to only identify exact matches
-or to identify partial matches using \code{\link{grep}}.}
+or to identify partial matches using \code{\link{grep}}. Default
+\code{TRUE}.}
 
 \item{removeNA}{Boolean. If set to \code{FALSE}, features not found in
 \code{x} will be given \code{NA} and the returned vector will be the same
@@ -39,22 +42,28 @@ A vector of row indices for the matching features in \code{x}.
 }
 \description{
 This will return indices of features among the rownames
-or rowData of a data.frame, matrix, or a \linkS4class{SummarizedExperiment}
-object including a \linkS4class{SingleCellExperiment}.
+or rowData of a data.frame, matrix, or a
+\linkS4class[SummarizedExperiment]{SummarizedExperiment}
+object including a
+\linkS4class[SingleCellExperiment]{SingleCellExperiment}.
 Partial matching (i.e. grepping) can be used by setting
 \code{exactMatch = FALSE}.
 }
 \examples{
-counts <- matrix(sample(1:10, 20*10, replace = TRUE),
-                 nrow = 20, ncol = 10,
-                 dimnames = list(paste0("Gene_",1:20),
+# A small count matrix with 20 genes and 10 cells
+counts <- matrix(seq_len(200), nrow = 20, ncol = 10,
+                 dimnames = list(paste0("Gene_", 1:20),
                                  paste0("Cell_", 1:10)))
+
+# Find genes by their exact names
 retrieveFeatureIndex(c("Gene_1", "Gene_5"), counts)
-retrieveFeatureIndex(c("Gene_1", "Gene_5"), counts, exactMatch = FALSE)
+
+# Find genes by part of their names
+retrieveFeatureIndex(c("ne_5", "ne_7"), counts, exactMatch = FALSE)
 }
 \seealso{
 '\link[scater]{retrieveFeatureInfo}' from package \code{'scater'}
-and \code{link{regex}} for how to use regular expressions when
+and \code{\link{regex}} for how to use regular expressions when
 \code{exactMatch = FALSE}.
 }
 \author{

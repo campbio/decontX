@@ -2,19 +2,75 @@
 #'
 #' @param data A list of input data for Stan.
 #' @param initial_condition Initial values for Stan params.
+#' @param iter Maximum number of iterations.
+#' @param seed Seed for Stan's random number generator.
+#' @param verbose Whether to print Stan's output. If FALSE, it is captured
+#' and shown with message() only when the fit fails.
 #'
 #' @return Stan output
-.call_stan_vb <- function(data, initial_condition) {
-
-  out <- rstan::vb(object = stanmodels$shrinkage,
-                   init = initial_condition,
-                   data = data,
-                   seed = 12345,
-                   iter = 50000)
-
-  return(out)
+#' @noRd
+.callStanVb <- function(data, initial_condition, iter, seed, verbose) {
+  # rstan writes the draws of every parameter to this CSV, about 100 bytes
+  # per ADT x droplet, and would keep it until R exits (A5-08)
+  sampleFile <- tempfile(fileext = ".csv")
+  on.exit(unlink(sampleFile), add = TRUE)
+  if (verbose) {
+    fit <- .runStanVb(data, initial_condition, iter, seed, sampleFile)
+  } else {
+    stanOutput <- utils::capture.output(
+      fit <- tryCatch(
+        .runStanVb(data, initial_condition, iter, seed, sampleFile),
+        error = function(e) e
+      )
+    )
+  }
+  failed <- inherits(fit, "error") ||
+    !methods::is(fit, "stanfit") || fit@mode != 0L
+  # Stan's output holds the reason for a failure. It goes to message()
+  # because an error message is cut at 1000 characters.
+  if (failed && !verbose && length(stanOutput) > 0) {
+    message(paste(stanOutput, collapse = "\n"))
+  }
+  if (inherits(fit, "error")) {
+    stop(fit)
+  }
+  # On failure rstan prints the reason and returns a list or an empty
+  # stanfit (mode 2). rstan exports no accessor for the mode.
+  if (failed) {
+    stop("Stan's variational inference failed; see Stan's output above.")
+  }
+  fit
 }
 
+
+# One rstan::vb() fit of the decontPro model, writing its draws to
+# `sampleFile`
+.runStanVb <- function(data, initial_condition, iter, seed, sampleFile) {
+  # decontPro only uses the mean of the variational approximation
+  # (`@sim$est`), which does not depend on the posterior draws. delta and
+  # background have one value per ADT x droplet, so rstan's default of 1000
+  # draws can take hundreds of GB on large data (issue #46). Keep the minimum
+  # rstan allows (2) and retain draws for a single scalar parameter only.
+  # rstan's Pareto k diagnostic is estimated from the draws; with 2 draws it
+  # is always Inf and carries no information, so its warning is dropped.
+  withCallingHandlers(
+    rstan::vb(
+      object = stanmodels$shrinkage,
+      init = initial_condition,
+      data = data,
+      seed = seed,
+      iter = iter,
+      output_samples = 2,
+      pars = "tau_a",
+      sample_file = sampleFile
+    ),
+    warning = function(w) {
+      if (startsWith(conditionMessage(w), "Pareto k diagnostic value")) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
 
 
 #' Process Stan output.
@@ -23,8 +79,8 @@
 #' @param dat List of data input to stan vb
 #'
 #' @return Decomposed counts based on Stan estimate.
-.process_stan_vb_out <- function(stan_vb_output, dat) {
-
+#' @noRd
+.processStanVbOut <- function(stan_vb_output, dat) {
   val <- stan_vb_output@sim$est
 
   r_est <- val$r
@@ -35,7 +91,6 @@
   background_mean_est <- val$background_mean
 
 
-
   processed_stan <- list()
 
 
@@ -44,6 +99,7 @@
   parameters[["delta_sd"]] <- dat$delta_sd
   parameters[["background_sd"]] <- dat$background_sd
   parameters[["r_est"]] <- r_est
+  rownames(parameters[["r_est"]]) <- dat$cell_type_labels
   parameters[["p_est"]] <- p_est
   parameters[["delta_est"]] <- delta_est
   parameters[["delta_mean_est"]] <- delta_mean_est
@@ -53,54 +109,34 @@
   processed_stan[["parameters"]] <- parameters
 
 
+  ## Split each count by its share of the total rate. The three rates of
+  ## a droplet all carry its total count OC as a factor, which cancels in
+  ## the shares, so it is left out (#111). The profile and rate matrices,
+  ## each a full ADT x droplet matrix, are removed once they are used.
+  not_background <- 1 - background_est
 
-  ## Decontaminated matrix
-  #  Ambient
-  unscaled_rates <- matrix(dat$p,
-                          nrow = dat$N,
-                          ncol = dat$M)
-
-  scaling_factor <- matrix(dat$OC,
-                          nrow = dat$N,
-                          ncol = dat$M,
-                          byrow = TRUE)
-
-  ambient_rate_est <- scaling_factor *
-    unscaled_rates *
-    delta_est *
-    (1 - background_est)
+  #  Ambient: p_est recycles down each droplet's column
+  ambient_rate_est <- p_est * delta_est * not_background
 
   #  Native
-  unscaled_rates <- t(r_est[dat$cell_type, ])
+  native_profile <- t(r_est[dat$cell_type, , drop = FALSE])
+  cell_rate_est <- native_profile * (1 - delta_est) * not_background
+  rm(native_profile, not_background)
 
-  cell_rate_est <- scaling_factor *
-    unscaled_rates *
-    (1-delta_est) *
-    (1 - background_est)
-
-  #  Background
-  background_est <- val$background
-
-  background_rate_est <- scaling_factor *
-    background_est
-
-
-  # Decontaminated counts
-  counts <- dat$counts
-  decontaminated_counts <- counts * cell_rate_est/
-    (ambient_rate_est + cell_rate_est + background_rate_est)
-
-  ambient_counts <- counts * ambient_rate_est/
-    (ambient_rate_est + cell_rate_est + background_rate_est)
-
-  background_counts <- counts * background_rate_est/
-    (ambient_rate_est + cell_rate_est + background_rate_est)
+  #  Background: its rate is background_est itself. counts_per_rate comes
+  #  first in each split so the results keep the counts' dimnames.
+  counts_per_rate <- dat$counts /
+    (ambient_rate_est + cell_rate_est + background_est)
+  decontaminated_counts <- counts_per_rate * cell_rate_est
+  rm(cell_rate_est)
+  ambient_counts <- counts_per_rate * ambient_rate_est
+  rm(ambient_rate_est)
+  background_counts <- counts_per_rate * background_est
 
 
   processed_stan[["decontaminated_counts"]] <- decontaminated_counts
   processed_stan[["ambient_counts"]] <- ambient_counts
   processed_stan[["background_counts"]] <- background_counts
 
-  return(processed_stan)
-
+  processed_stan
 }

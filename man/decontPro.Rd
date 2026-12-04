@@ -7,81 +7,146 @@
 \alias{decontPro,ANY-method}
 \title{Decontaminate using decontPro}
 \usage{
-decontPro(filtered_counts, cell_type, ...)
+decontPro(filtered_counts, cellType, ...)
 
 \S4method{decontPro}{SingleCellExperiment}(
   filtered_counts,
-  cell_type,
-  delta_sd = 2e-05,
-  background_sd = 2e-06,
-  ambient_counts = NULL,
-  ...
+  cellType,
+  deltaSd = 2e-05,
+  backgroundSd = 2e-06,
+  background = NULL,
+  ...,
+  iter = 50000,
+  seed = 12345,
+  verbose = TRUE
 )
 
 \S4method{decontPro}{Seurat}(
   filtered_counts,
-  cell_type,
-  delta_sd = 2e-05,
-  background_sd = 2e-06,
-  ambient_counts = NULL,
-  ...
+  cellType,
+  deltaSd = 2e-05,
+  backgroundSd = 2e-06,
+  background = NULL,
+  ...,
+  iter = 50000,
+  seed = 12345,
+  verbose = TRUE
 )
 
 \S4method{decontPro}{ANY}(
   filtered_counts,
-  cell_type,
-  delta_sd = 2e-05,
-  background_sd = 2e-06,
-  ambient_counts = NULL,
-  ...
+  cellType,
+  deltaSd = 2e-05,
+  backgroundSd = 2e-06,
+  background = NULL,
+  ...,
+  iter = 50000,
+  seed = 12345,
+  verbose = TRUE
 )
 }
 \arguments{
 \item{filtered_counts}{Count matrix NxM (feature x droplet) with only
-filtered droplets after cell calling. If this is a
-\linkS4class{SingleCellExperiment} or a \linkS4class{Seurat} object,
-expect \code{counts} in the assay slot.}
+filtered droplets after cell calling, with at least 2 ADTs and 2
+droplets. The counts must be non-negative whole numbers with no NA.
+If this is a \linkS4class[SingleCellExperiment]{SingleCellExperiment} or a
+\linkS4class[SeuratObject]{Seurat} object,
+expect \code{counts} in the assay slot. Split \code{counts} layers of a
+Seurat v5 assay are joined first, so the droplets follow
+\code{Cells()}.}
 
-\item{cell_type}{1xM 1-based integer vector indicating cell type of each
-droplet.}
+\item{cellType}{Vector of length M giving the cell type of each droplet,
+with no NA. Any labels can be used, such as integers, character strings
+or a factor. The rows of \code{r_est} in the returned parameters follow
+the sorted labels, or a factor's levels with unused levels dropped.
+Alias: \code{cell_type}.}
 
-\item{...}{Additional arguments for generics.}
+\item{...}{Only the aliases \code{cell_type}, \code{delta_sd},
+\code{background_sd} and \code{ambient_counts}, which can be used in
+place of \code{cellType}, \code{deltaSd}, \code{backgroundSd} and
+\code{background}. Giving both names of an argument, or any other
+argument, stops with an error.}
 
-\item{delta_sd}{Prior variance for ambient contamination level.
-Default to 2e-5.}
+\item{deltaSd}{Standard deviation of the half-normal prior on how much
+the ambient contamination levels vary around each droplet's mean level.
+Smaller values keep the levels of a droplet closer together. Default
+2e-5. Alias: \code{delta_sd}.}
 
-\item{background_sd}{Prior variance for background contamination level.
-Default to 2e-6.}
+\item{backgroundSd}{Standard deviation of the half-normal prior on how
+much the levels of the model's background component vary around each
+ADT's mean level. This background is part of the model, not the
+\code{background} counts. Default 2e-6. Alias: \code{background_sd}.}
 
-\item{ambient_counts}{Count matrix NxM (feature x droplet) with only ambient
-droplets. Similar to \code{filtered_counts} param, if it is a wrapper object,
-expect \code{counts} in the assay slot. Default to NULL.}
+\item{background}{Count matrix (feature x droplet) of empty droplets,
+used to estimate the ambient ADT profile; without it, the profile comes
+from \code{filtered_counts}. Only each ADT's total across these droplets
+(the row sums) is used, pooled into one ambient profile, so the droplets
+must be empty: remove the called cells of \code{filtered_counts} first.
+Similar to \code{filtered_counts}, if it is a wrapper object, expect
+\code{counts} in the assay slot. When both have row names, its rows are
+matched to the ADTs of
+\code{filtered_counts} by name: ADTs that aren't in
+\code{filtered_counts} are dropped, and every ADT of
+\code{filtered_counts} must be present. Otherwise the rows are matched
+by position. The ADTs used must have no NA or negative counts.
+Default NULL. Alias: \code{ambient_counts}.}
+
+\item{iter}{Maximum number of iterations of Stan's variational
+inference. The fit usually stops earlier, when it converges; each
+iteration takes longer on larger data. Default 50000.}
+
+\item{seed}{Seed for Stan's random number generator, a whole number
+from 0 to \code{.Machine$integer.max}. Default 12345.}
+
+\item{verbose}{Whether to print messages and Stan's progress. With
+\code{FALSE}, Stan's output is shown only if the fit fails. Default TRUE.}
 }
 \value{
-A list containing decontaminated counts, and estimated parameters.
+A list. Each count of \code{filtered_counts} is split into three
+parts, which add up to it:
+\describe{
+\item{decontaminated_counts}{The native part: the counts from the
+cell's own proteins. An ADT x droplet matrix with the row and column
+names of \code{filtered_counts}.}
+\item{ambient_counts}{The ambient part, a matrix like
+\code{decontaminated_counts}.}
+\item{background_counts}{The part from the model's background
+component, a matrix like \code{decontaminated_counts}.}
+\item{parameters}{A list of the model's estimates:
+\code{delta_sd} and \code{background_sd}, the values of
+\code{deltaSd} and \code{backgroundSd} used;
+\code{r_est}, the native ADT profile of each cell type (cell type x
+ADT, rows named by the \code{cellType} labels, each row summing to 1);
+\code{p_est}, the ambient ADT profile (one value per ADT, summing to
+1, named by the row names of the matrix it comes from, if any);
+\code{delta_est}, the weight of the ambient profile in the
+non-background part of each ADT in each droplet, the native profile
+getting the rest (ADT x droplet); \code{delta_mean_est}, its mean
+level in each droplet; \code{background_est}, the background as a
+proportion of the droplet's total count (ADT x droplet); and
+\code{background_mean_est}, its mean level for each ADT. Except for
+\code{p_est} and the rows of \code{r_est}, these have no names: their
+ADTs and droplets follow the rows and columns of
+\code{filtered_counts}.}
+}
 }
 \description{
 Decontaminate using decontPro
 }
 \examples{
-# Simulated count matrix with 100 features x 10 droplets
-counts <- matrix(sample(1:10,
-                        1000,
-                        replace = TRUE),
-                 ncol = 10)
+# Simulated counts of 10 ADTs (rows) in 8 droplets (columns)
+set.seed(1)
+counts <- matrix(rpois(80, lambda = 20), nrow = 10)
 
-# Cell type indicator
-k <- c(1, 1, 2, 2, 2, 3, 3, 4, 4, 4)
+# The cell type of each droplet
+cellTypes <- c("A", "A", "A", "A", "B", "B", "B", "B")
 
-# Simulated ambient count matrix (optional input)
-ambient_counts <- matrix(sample(1:2,
-                        1000,
-                        replace = TRUE),
-                 ncol = 10)
+# Simulated counts of the same 10 ADTs in 8 empty droplets (optional)
+emptyDroplets <- matrix(rpois(80, lambda = 2), nrow = 10)
 
-# Decontamination
-out <- decontPro(counts, k, 1e-2, 1e-2, ambient_counts)
+# Decontaminate the counts
+out <- decontPro(counts, cellTypes, background = emptyDroplets)
 
-# Decontaminated counts
-decontaminated_counts <- out$decontaminated_counts
+# The decontaminated counts
+decontaminatedCounts <- out$decontaminated_counts
 }

@@ -24,8 +24,11 @@ decontX(x, ...)
   varGenes = 5000,
   dbscanEps = 1,
   seed = 12345,
+  legacyInit = FALSE,
   logfile = NULL,
-  verbose = TRUE
+  verbose = TRUE,
+  embedding = TRUE,
+  numThreads = 1
 )
 
 \S4method{decontX}{ANY}(
@@ -42,15 +45,24 @@ decontX(x, ...)
   varGenes = 5000,
   dbscanEps = 1,
   seed = 12345,
+  legacyInit = FALSE,
   logfile = NULL,
-  verbose = TRUE
+  verbose = TRUE,
+  embedding = TRUE,
+  numThreads = 1
 )
 }
 \arguments{
-\item{x}{A numeric matrix of counts or a \linkS4class{SingleCellExperiment}
-with the matrix located in the assay slot under \code{assayName}.
+\item{x}{A matrix of counts or a
+\linkS4class[SingleCellExperiment]{SingleCellExperiment} with the matrix
+located in the assay slot under \code{assayName}. The matrix can be a
+numeric matrix, a sparse matrix from package \link[Matrix]{Matrix} or
+'SparseArray', or a \linkS4class[DelayedArray]{DelayedMatrix}.
 Cells in each batch will be subsetted and converted to a sparse matrix
-of class \code{dgCMatrix} from package \link{Matrix} before analysis. This
+of class \code{dgCMatrix} from package \link[Matrix]{Matrix} before
+analysis. Each batch needs at least 3 cells (15 with
+\code{legacyInit = TRUE}) for the embedding, or 2 with
+\code{embedding = FALSE}. This
 object should only contain filtered cells after cell calling. Empty
 cell barcodes (low expression droplets before cell calling) are not needed
 to run DecontX.}
@@ -58,35 +70,55 @@ to run DecontX.}
 \item{...}{For the generic, further arguments to pass to each method.}
 
 \item{assayName}{Character. Name of the assay to use if \code{x} is a
-\linkS4class{SingleCellExperiment}.}
+\linkS4class[SingleCellExperiment]{SingleCellExperiment}.}
 
-\item{z}{Numeric or character vector. Cell cluster labels. If NULL,
+\item{z}{Numeric, character or factor vector. Cell cluster labels,
+which the result's \code{z} returns as a factor of the same labels.
+If NULL,
 PCA will be used to reduce the dimensionality of the dataset initially,
-'\link[uwot]{umap}' from the 'uwot' package
-will be used to further reduce the dataset to 2 dimenions and
+'\link[scrapper]{runUmap}' from the 'scrapper' package
+will be used to further reduce the dataset to 2 dimensions and
 the '\link[dbscan]{dbscan}' function from the 'dbscan' package
-will be used to identify clusters of broad cell types. Default NULL.}
+will be used to identify clusters of broad cell types. If dbscan finds
+only one cluster, k-means on the PCA components (on all genes with
+\code{legacyInit = TRUE}) splits the cells into two. \code{z} needs at
+least two clusters in each batch, unless \code{background} is
+supplied: with \code{background}, one cluster is allowed, which fits
+only when the cells are a single cell type.
+Default NULL.}
 
 \item{batch}{Numeric or character vector. Batch labels for cells.
 If batch labels are supplied, DecontX is run on cells from each
 batch separately. Cells run in different channels or assays
-should be considered different batches. Default NULL.}
+should be considered different batches. Labels must not be empty
+strings. Default NULL.}
 
-\item{background}{A numeric matrix of counts or a
-\linkS4class{SingleCellExperiment} with the matrix located in the assay
-slot under \code{assayName}. It should have the same data format as \code{x}
-except it contains the empty droplets instead of cells. When supplied,
+\item{background}{A matrix of counts or a
+\linkS4class[SingleCellExperiment]{SingleCellExperiment} with the matrix
+located in the assay slot under \code{assayName}. It must be a
+\linkS4class[SingleCellExperiment]{SingleCellExperiment} when \code{x} is
+one, and otherwise one of the matrix classes \code{x} accepts. It
+contains the empty droplets instead of cells. When supplied,
 empirical distribution of transcripts from these empty droplets
-will be used as the contamination distribution. Default NULL.}
+will be used as the contamination distribution. When both have row
+names, its rows are matched to the genes of \code{x} by name: genes
+that aren't in \code{x} are dropped, and every gene of \code{x} must be
+present. Otherwise the rows are matched by position. Barcodes that are
+also in \code{x} are removed. With \code{background}, \code{z} may have
+a single cluster. Default NULL.}
 
 \item{bgAssayName}{Character. Name of the assay to use if \code{background}
-is a \linkS4class{SingleCellExperiment}. Default to same as
+is a \linkS4class[SingleCellExperiment]{SingleCellExperiment}. Default to
+same as
 \code{assayName}.}
 
 \item{bgBatch}{Numeric or character vector. Batch labels for
-\code{background}. Its unique values should be the same as those in
-\code{batch}, such that each batch of cells have their corresponding batch
-of empty droplets as background, pointed by this parameter. Default to NULL.}
+\code{background}, one per column. Its unique values must be the same as
+those in \code{batch}, such that each batch of cells have their
+corresponding batch of empty droplets as background, pointed by this
+parameter: every batch needs at least one droplet, after barcodes that are
+also in \code{x} are removed. Labels must not be empty strings. It needs
+\code{batch} and \code{background}. Default to NULL.}
 
 \item{maxIter}{Integer. Maximum iterations of the EM algorithm. Default 500.}
 
@@ -117,46 +149,120 @@ current iterations is less than this. Default 0.001.}
 iteration. Default 10.}
 
 \item{varGenes}{Integer. The number of variable genes to use in
-dimensionality reduction before clustering. Variability is calcualted using
-\code{\link[scran]{modelGeneVar}} function from the 'scran' package.
-Used only when z is not provided. Default 5000.}
+dimensionality reduction before clustering. Variability is calculated
+using \code{\link[scrapper]{modelGeneVariances}} from the 'scrapper'
+package (or by the variance of the log-normalized counts when
+\code{legacyInit = TRUE}). If \code{z} is provided, it is used only for
+the UMAP stored in the results, and not at all with
+\code{embedding = FALSE}. Default 5000.}
 
 \item{dbscanEps}{Numeric. The clustering resolution parameter
 used in '\link[dbscan]{dbscan}' to estimate broad cell clusters.
 Used only when z is not provided. Default 1.}
 
-\item{seed}{Integer. Passed to \link[withr]{with_seed}. For reproducibility,
-a default value of 12345 is used. If NULL, no calls to
-\link[withr]{with_seed} are made.}
+\item{seed}{Integer. Seed for reproducibility: the estimation for each
+batch (including the EM algorithm) is wrapped in
+\link[withr]{with_seed}, and the 'scrapper' UMAP used for cell
+cluster initialization is seeded explicitly. A default value of 12345
+is used. If NULL, no seeding is performed and results are not
+reproducible between runs (only the scrapper UMAP itself, which has
+fixed internal default seeds, stays deterministic).}
+
+\item{legacyInit}{Logical. Use the original scater/scuttle-based
+initialization (log-normalization and UMAP) to reproduce results from
+decontX 1.11.0 and earlier. This option requires the 'scater' package
+and may emit deprecation warnings from scater/scuttle, whose
+normalization functions were deprecated in favor of the 'scrapper'
+package. It is kept for backwards compatibility and will remain
+available as long as the upstream functions are still provided by
+scater/scuttle. If \code{z} is provided, it is used only for the UMAP
+stored in the results, and not at all with \code{embedding = FALSE}.
+Default FALSE.}
 
 \item{logfile}{Character. Messages will be redirected to a file named
 \code{logfile}. If NULL, messages will be printed to stdout.  Default NULL.}
 
 \item{verbose}{Logical. Whether to print log messages. Default TRUE.}
+
+\item{embedding}{Logical. Whether to compute the low-dimensional
+embedding of the cells (currently a UMAP) that decontX uses to estimate
+the cell clusters and stores in the results. When \code{z} is provided,
+the embedding is used only for the stored results, so
+\code{embedding = FALSE} skips it, which saves most of the run time on
+large data sets; the decontamination is the same either way (except
+with \code{legacyInit = TRUE} and \code{seed = NULL}, where the legacy
+UMAP draws from the session's random numbers before the EM). Then no
+UMAP is stored, and \code{\link{plotDecontXContamination}} can plot the
+contamination on another embedding with \code{reducedDimName}.
+\code{embedding = FALSE} needs \code{z}. Default TRUE.}
+
+\item{numThreads}{Integer. Number of threads for computing the
+embedding (variable genes, PCA and UMAP). With more than one thread the
+PCA can differ in the last digits on large data sets, which can move
+the UMAP coordinates and change estimated clusters, so use the same
+\code{numThreads} to reproduce a run.
+With \code{legacyInit = TRUE}, only the UMAP uses the threads; it was
+the same with one and four threads on 8,000 simulated cells. Has no
+effect with \code{embedding = FALSE}. Default 1.}
 }
 \value{
 If \code{x} is a matrix-like object, a list will be returned
 with the following items:
 \describe{
-\item{\code{decontXcounts}:}{The decontaminated matrix. Values obtained
-from the variational inference procedure may be non-integer. However,
-integer counts can be obtained by rounding,
+\item{\code{decontXcounts}:}{The decontaminated matrix, a sparse
+\code{dgCMatrix} whatever the class of \code{x}, or a
+\linkS4class[DelayedArray]{DelayedMatrix} when \code{x} is one. The
+DelayedMatrix holds the sparse result in memory, also when \code{x} is
+on disk (for example an \code{HDF5Matrix}); to keep it on disk, save it
+explicitly, for example with \code{HDF5Array::writeHDF5Array()}. Values
+obtained from the variational inference procedure may be non-integer.
+However, integer counts can be obtained by rounding,
 e.g. \code{round(decontXcounts)}.}
-\item{\code{contamination}:}{Percentage of contamination in each cell.}
-\item{\code{estimates}:}{List of estimated parameters for each batch. If z
-was not supplied, then the UMAP coordinates used to generated cell
-cluster labels will also be stored here.}
-\item{\code{z}:}{Cell population/cluster labels used for analysis.}
-\item{\code{runParams}:}{List of arguments used in the function call.}
+\item{\code{contamination}:}{The proportion of each cell's counts
+estimated to be contamination, between 0 and 1.}
+\item{\code{estimates}:}{List of estimated parameters for each batch,
+including the UMAP coordinates (\code{UMAP}), which are used to generate
+the cell cluster labels when z is not supplied. \code{UMAP} is
+\code{NULL} with \code{embedding = FALSE}. The columns of \code{phi} and
+\code{eta} are named by cluster label, in the order of the levels of the
+batch's \code{z}.}
+\item{\code{z}:}{Factor of the cell cluster labels used for analysis. A
+supplied \code{z} comes back with its own labels: a factor keeps its
+level order, without unused levels, and other vectors get sorted levels.
+Estimated clusters are numbered 1 to K in each batch. When \code{batch}
+is supplied, the labels are prefixed with the batch
+(\code{"<batch>-<label>"}) for estimated clusters, and for a supplied
+\code{z} that has a label in more than one batch, since the same label
+may then name different clusters. Prefixed labels are ordered by the
+batch's first cell, then by label. The \code{z} in each batch's
+\code{estimates} has no prefix.}
+\item{\code{runParams}:}{List of arguments used in the function call.
+Its \code{batch} and \code{batchBackground} are the batch of each cell
+and of each background droplet used for the run. It always has
+\code{batchBackground}, which is \code{NULL} when \code{background} and
+\code{bgBatch} are both NULL.}
+\item{\code{batch}:}{Character vector of the batch of each cell used for
+the run, \code{"all_cells"} for every cell when \code{batch} is NULL.}
 }
 
-If \code{x} is a \linkS4class{SingleCellExperiment}, then the decontaminated
+If \code{x} is a \linkS4class[SingleCellExperiment]{SingleCellExperiment},
+then the decontaminated
 counts will be stored as an assay and can be accessed with
 \code{decontXcounts(x)}. The contamination values and cluster labels
 will be stored in \code{colData(x)}. \code{estimates} and \code{runParams}
 will be stored in \code{metadata(x)$decontX}. The UMAPs used to generated
 cell cluster labels will be stored in
-\code{reducedDims} slot in \code{x}.
+\code{reducedDims} slot in \code{x}, except with
+\code{embedding = FALSE}. Running \code{decontX} again on
+\code{x} replaces the assay, the \code{colData} columns and
+\code{metadata(x)$decontX}. A UMAP from an earlier run
+(\code{decontX_UMAP} or \code{decontX_<batch>_UMAP}) stays in
+\code{reducedDims} when the new run doesn't replace it, because the
+batches differ or the new run has \code{embedding = FALSE}, and it
+doesn't match the new results. When the counts
+are on disk, the \code{decontXcounts} assay is held in memory; save the
+object with, for example,
+\code{HDF5Array::saveHDF5SummarizedExperiment()} to keep it on disk.
 }
 \description{
 Identifies contamination from factors such as ambient RNA
@@ -167,17 +273,17 @@ in single cell genomic datasets.
 s <- simulateContamination(seed = 12345)
 
 library(SingleCellExperiment)
-library(celda)
+library(scater)
 sce <- SingleCellExperiment(list(counts = s$observedCounts))
 sce <- decontX(sce)
 
 # Plot contamination on UMAP
 plotDecontXContamination(sce)
 
-# Plot decontX cluster labels
-umap <- reducedDim(sce)
-celda::plotDimReduceCluster(x = sce$decontX_clusters,
-    dim1 = umap[, 1], dim2 = umap[, 2], )
+# Plot decontX cluster labels on the UMAP
+plotReducedDim(sce, dimred = "decontX_UMAP",
+               colour_by = "decontX_clusters",
+               text_by = "decontX_clusters")
 
 # Plot percentage of marker genes detected
 # in each cell cluster before decontamination

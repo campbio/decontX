@@ -19,7 +19,7 @@ plotDecontXMarkerExpression(
 )
 }
 \arguments{
-\item{x}{Either a \linkS4class{SingleCellExperiment}
+\item{x}{Either a \linkS4class[SingleCellExperiment]{SingleCellExperiment}
 or a matrix-like object of counts.}
 
 \item{markers}{Character Vector or List. A character vector
@@ -31,23 +31,29 @@ cell clusters labels coded in
 \code{z} to be regrouped and renamed on the fly. For example,
 \code{list(Tcells=c(1, 2), Bcells=7)} would recode clusters
 1 and 2 to "Tcells"
-and cluster 7 to "Bcells". Note that if this is used, clusters
+and cluster 7 to "Bcells". The values are the labels in \code{z}, such
+as the labels of a \code{z} supplied to \code{\link{decontX}}. After a
+batched \code{\link{decontX}} run, the labels can have the batch as a
+prefix (\code{"<batch>-<label>"}, such as \code{"b1-1"}); use the labels
+as they appear in \code{z}.
+Note that if this is used, clusters
 in \code{z} not found
 in \code{groupClusters} will be excluded. Default \code{NULL}.}
 
 \item{assayName}{Character vector. Name(s) of the assay(s) to
 plot if \code{x} is a
-\linkS4class{SingleCellExperiment}. If more than one assay is listed, then
-side-by-side violin plots will be generated.
+\linkS4class[SingleCellExperiment]{SingleCellExperiment}. If more than one
+assay is listed, then side-by-side violin plots will be generated.
 Default \code{c("counts", "decontXcounts")}.}
 
 \item{z}{Character, Integer, or Vector.
 Indicates the cluster labels for each cell.
-If \code{x} is a \linkS4class{SingleCellExperiment} and \code{z = NULL},
-then the cluster labels from \code{\link{decontX}} will be retreived from the
+If \code{x} is a \linkS4class[SingleCellExperiment]{SingleCellExperiment}
+and \code{z = NULL},
+then the cluster labels from \code{\link{decontX}} will be retrieved from the
 \code{colData} of \code{x} (i.e. \code{colData(x)$decontX_clusters}).
 If \code{z} is a single character or integer, then that column will be
-retrived from \code{colData} of \code{x}. (i.e. \code{colData(x)[,z]}).
+retrieved from \code{colData} of \code{x}. (i.e. \code{colData(x)[,z]}).
 If \code{x} is a counts matrix, then \code{z} will need to be a vector
 the same length as the number of columns in \code{x} that indicate
 the cluster to which each cell belongs. Default \code{NULL}.}
@@ -58,7 +64,8 @@ See \code{\link{retrieveFeatureIndex}} for more details.
 Default \code{TRUE}.}
 
 \item{by}{Character. Where to search for the markers if \code{x} is a
-\linkS4class{SingleCellExperiment}. See \code{\link{retrieveFeatureIndex}}
+\linkS4class[SingleCellExperiment]{SingleCellExperiment}. See
+\code{\link{retrieveFeatureIndex}}
 for more details. If \code{x} is a matrix, then this must be set to
 \code{"rownames"}. Default \code{"rownames"}.}
 
@@ -90,17 +97,17 @@ decontamination with \code{\link{decontX}}.
 s <- simulateContamination(seed = 12345)
 
 library(SingleCellExperiment)
-library(celda)
+library(scater)
 sce <- SingleCellExperiment(list(counts = s$observedCounts))
 sce <- decontX(sce)
 
 # Plot contamination on UMAP
 plotDecontXContamination(sce)
 
-# Plot decontX cluster labels
-umap <- reducedDim(sce)
-celda::plotDimReduceCluster(x = sce$decontX_clusters,
-    dim1 = umap[, 1], dim2 = umap[, 2], )
+# Plot decontX cluster labels on the UMAP
+plotReducedDim(sce, dimred = "decontX_UMAP",
+               colour_by = "decontX_clusters",
+               text_by = "decontX_clusters")
 
 # Plot percentage of marker genes detected
 # in each cell cluster before decontamination

@@ -11,34 +11,50 @@ plotDensity(counts, decontaminated_counts, features, file = NULL)
 
 \item{decontaminated_counts}{decontaminated count matrix.}
 
-\item{features}{names of ADT to plot}
+\item{features}{names of ADT to plot. Each must be a rowname of both
+\code{counts} and \code{decontaminated_counts}.}
 
-\item{file}{file name to save plot into a pdf. If omit, return \code{ggplot}
-object.}
+\item{file}{file name to save the plot into as a pdf. ".pdf" is added
+unless \code{file} already ends in ".pdf". If omitted, return the plot.}
 }
 \value{
-Return a pdf file named \code{file} or a \code{ggplot} object.
+A \code{patchwork} object with one \code{ggplot} per feature, or,
+if \code{file} is given, the path of the saved pdf, invisibly.
 }
 \description{
-Density of each ADT, raw counts overlapped with decontaminated counts
+Both curves of an ADT are smoothed with the same bandwidth, computed from
+the raw and decontaminated counts together, so their heights can be
+compared.
 }
 \examples{
 # Simulate a dataset with 3 cells and 2 ADTs
 counts <- matrix(c(60, 72, 52, 49, 89, 112),
-                 nrow = 2,
-                 dimnames = list(c('CD3', 'CD4'),
-                                 c('CTGTTTACACCGCTAG',
-                                   'CTCTACGGTGTGGCTC',
-                                   'AGCAGCCAGGCTCATT')))
+  nrow = 2,
+  dimnames = list(
+    c("CD3", "CD4"),
+    c(
+      "CTGTTTACACCGCTAG",
+      "CTCTACGGTGTGGCTC",
+      "AGCAGCCAGGCTCATT"
+    )
+  )
+)
 
 decontaminated_counts <- matrix(c(58, 36, 26, 45, 88, 110),
-                                nrow = 2,
-                                dimnames = list(c('CD3', 'CD4'),
-                                                c('CTGTTTACACCGCTAG',
-                                                  'CTCTACGGTGTGGCTC',
-                                                  'AGCAGCCAGGCTCATT')))
+  nrow = 2,
+  dimnames = list(
+    c("CD3", "CD4"),
+    c(
+      "CTGTTTACACCGCTAG",
+      "CTCTACGGTGTGGCTC",
+      "AGCAGCCAGGCTCATT"
+    )
+  )
+)
 
-plotDensity(counts,
-            decontaminated_counts,
-            c('CD3', 'CD4'))
+plotDensity(
+  counts,
+  decontaminated_counts,
+  c("CD3", "CD4")
+)
 }

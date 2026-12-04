@@ -17,15 +17,18 @@ plotBoxByCluster(
 
 \item{decontaminated_counts}{decontaminated count matrix.}
 
-\item{cell_type}{1xnDroplet vector of cell_type.}
+\item{cell_type}{1xnDroplet vector of cell_type, one entry per droplet
+(column of \code{counts}).}
 
-\item{features}{names of ADT to plot}
+\item{features}{names of ADT to plot. Each must be a rowname of both
+\code{counts} and \code{decontaminated_counts}.}
 
-\item{file}{file name to save plot into a pdf. If omit, return \code{ggplot}
-object.}
+\item{file}{file name to save the plot into as a pdf. ".pdf" is added
+unless \code{file} already ends in ".pdf". If omitted, return the plot.}
 }
 \value{
-Return a pdf file named \code{file} or a \code{ggplot} object.
+A \code{patchwork} object with one \code{ggplot} per feature, or,
+if \code{file} is given, the path of the saved pdf, invisibly.
 }
 \description{
 Boxplot of features grouped by cell type
@@ -33,21 +36,33 @@ Boxplot of features grouped by cell type
 \examples{
 # Simulate a dataset with 3 cells and 2 ADTs
 counts <- matrix(c(60, 72, 52, 49, 89, 112),
-                 nrow = 2,
-                 dimnames = list(c('CD3', 'CD4'),
-                                 c('CTGTTTACACCGCTAG',
-                                   'CTCTACGGTGTGGCTC',
-                                   'AGCAGCCAGGCTCATT')))
+  nrow = 2,
+  dimnames = list(
+    c("CD3", "CD4"),
+    c(
+      "CTGTTTACACCGCTAG",
+      "CTCTACGGTGTGGCTC",
+      "AGCAGCCAGGCTCATT"
+    )
+  )
+)
 
 decontaminated_counts <- matrix(c(58, 36, 26, 45, 88, 110),
-                                nrow = 2,
-                                dimnames = list(c('CD3', 'CD4'),
-                                                c('CTGTTTACACCGCTAG',
-                                                  'CTCTACGGTGTGGCTC',
-                                                  'AGCAGCCAGGCTCATT')))
+  nrow = 2,
+  dimnames = list(
+    c("CD3", "CD4"),
+    c(
+      "CTGTTTACACCGCTAG",
+      "CTCTACGGTGTGGCTC",
+      "AGCAGCCAGGCTCATT"
+    )
+  )
+)
 
-plotBoxByCluster(counts,
-                 decontaminated_counts,
-                 c(1, 2, 1),
-                 c('CD3', 'CD4'))
+plotBoxByCluster(
+  counts,
+  decontaminated_counts,
+  c(1, 2, 1),
+  c("CD3", "CD4")
+)
 }
