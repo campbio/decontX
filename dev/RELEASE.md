@@ -28,8 +28,12 @@ git remote add bioc git@git.bioconductor.org:packages/decontX
 3. Triage every ERROR/WARNING/NOTE into a fix plan (GitHub issues);
    fix; re-run; land fixes via PRs to `devel`.
 4. Run `/security-review` on the release branch diff.
-5. Update `NEWS.md` with a section for the new release version.
-6. Bump `Version:` in DESCRIPTION (z increment) and push `devel` to
+5. Run `Rscript dev/check-decontpro-fit.R` with this checkout installed.
+   It fits a simulated 184-ADT panel and stops if decontPro removes a
+   share of the counts outside 10% to 25% (ADR-0011, #153). Run it too
+   after any change to rstan, StanHeaders or `inst/stan/shrinkage.stan`.
+6. Update `NEWS.md` with a section for the new release version.
+7. Bump `Version:` in DESCRIPTION (z increment) and push `devel` to
    both GitHub and `bioc/devel`.
 
 ## At release
