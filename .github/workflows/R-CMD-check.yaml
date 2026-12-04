@@ -41,7 +41,7 @@ jobs:
         bioc:
           # Bump the RELEASE tag each Bioconductor cycle (~April/October).
           - {name: bioc-devel,   image: "bioconductor/bioconductor_docker:devel"}
-          - {name: bioc-release, image: "bioconductor/bioconductor_docker:RELEASE_3_23"}
+          - {name: bioc-release, image: "bioconductor/bioconductor_docker:RELEASE_3_24"}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
