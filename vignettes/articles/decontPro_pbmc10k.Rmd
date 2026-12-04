@@ -11,7 +11,7 @@ knitr::knit("decontPro_pbmc10k.Rmd.orig", "decontPro_pbmc10k.Rmd") -->
 
 
 
-*Computed with decontX 1.11.42 on 2026-12-02.
+*Computed with decontX 1.11.43 on 2026-12-04.
 The code below downloads about 200 MB and takes about ten minutes to
 run.*
 
@@ -332,8 +332,8 @@ share <- function(fit) {
 }
 rbind(default = share(default), withEmpty = share(withEmpty))
 #>           ambient background removed
-#> default     0.189      0.071    0.26
-#> withEmpty   0.137      0.093    0.23
+#> default     0.190      0.071   0.260
+#> withEmpty   0.138      0.093   0.232
 ```
 
 DecontPro also returns these shares for each droplet
@@ -352,17 +352,17 @@ round(cbind(default = removedDefault, withEmpty = removedWithEmpty), 2)
 #> CD3              0.20      0.07
 #> CD4              0.20      0.05
 #> CD8a             0.19      0.18
-#> CD14             0.22      0.22
-#> CD15             0.40      0.91
-#> CD16             0.20      0.72
-#> CD56             0.46      0.50
-#> CD19             0.28      0.28
-#> CD25             0.78      0.89
+#> CD14             0.23      0.23
+#> CD15             0.35      0.95
+#> CD16             0.21      0.72
+#> CD56             0.47      0.50
+#> CD19             0.28      0.29
+#> CD25             0.80      0.90
 #> CD45RA           0.32      0.19
-#> CD45RO           0.27      0.30
-#> PD-1             0.80      0.95
-#> TIGIT            0.86      0.89
-#> CD127            0.64      0.77
+#> CD45RO           0.27      0.29
+#> PD-1             0.81      0.95
+#> TIGIT            0.87      0.89
+#> CD127            0.65      0.77
 #> IgG2a_control    0.91      1.00
 #> IgG1_control     0.88      0.99
 #> IgG2b_control    0.97      1.00
@@ -445,7 +445,7 @@ round(cbind(
 #> CD3          0.20         0.39
 #> CD4          0.20         0.28
 #> CD8a         0.19         1.00
-#> CD45RA       0.32         0.55
+#> CD45RA       0.32         0.47
 #> CD45RO       0.27         0.83
 ```
 
@@ -512,7 +512,7 @@ sessionInfo()
 #>  [7] IRanges_2.47.5              S4Vectors_0.51.10          
 #>  [9] BiocGenerics_0.59.12        generics_0.1.4             
 #> [11] MatrixGenerics_1.25.0       matrixStats_1.5.0          
-#> [13] DropletTestFiles_1.22.0     decontX_1.11.42            
+#> [13] DropletTestFiles_1.22.0     decontX_1.11.43            
 #> 
 #> loaded via a namespace (and not attached):
 #>   [1] DBI_1.3.0                 gridExtra_2.3.1          
