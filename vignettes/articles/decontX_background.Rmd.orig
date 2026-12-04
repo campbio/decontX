@@ -16,6 +16,9 @@ knitr::opts_chunk$set(
   fig.path = "decontX_background-figures/",
   dev = "png",
   dpi = 96,
+  # No captions: each figure has alt text (fig.alt) instead, and without
+  # an empty caption knitr writes "plot of chunk <label>" under it
+  fig.cap = "",
   message = FALSE
 )
 ```
@@ -292,6 +295,11 @@ The box plots show the estimates in each cell type. Each box spans the
 middle half of the nuclei, and the line inside it is the median:
 
 ```{r contamination_by_type, fig.width = 8, fig.height = 4}
+#| fig.alt: >
+#|   Box plots of each nucleus's estimated contamination by cell type,
+#|   for the runs without and with the empty droplets. With the empty
+#|   droplets, the median estimate is higher in most cell types, and many
+#|   epithelial nuclei are estimated at close to 1.
 # Stack the two runs into one table, with a column that says which run
 long <- data.frame(
   cellType = rep(estimates$cellType, 2),
@@ -315,6 +323,13 @@ gives the correlation of the two runs' estimates: 1 would mean that they
 rise and fall together perfectly, and 0 that they are unrelated.
 
 ```{r contamination_scatter, fig.width = 6, fig.height = 5}
+#| fig.alt: >
+#|   Scatter plot of each nucleus's contamination estimate without the
+#|   empty droplets against its estimate with them, colored by cell type,
+#|   with a dashed line where the two are equal. Most points lie a little
+#|   above the line at low values, the points spread widely around it,
+#|   and a group of epithelial nuclei sits near 1 with the empty
+#|   droplets.
 ggplot(estimates, aes(noBackground, withBackground, color = cellType)) +
   geom_point(size = 0.4, alpha = 0.5) +
   geom_abline(linetype = "dashed") +
@@ -392,6 +407,15 @@ for each cell type, the percentage of nuclei in which each set of
 markers is found, in the original counts and after each run:
 
 ```{r marker_percentage, fig.width = 10, fig.height = 7}
+#| fig.alt: >
+#|   Bar charts of the percentage of nuclei in which each set of markers
+#|   is found (surfactant, macrophage, fibroblast, endothelial and
+#|   mitochondrial genes), in each cell type, for the original counts and
+#|   the two runs' decontaminated counts. Both runs lower the percentages
+#|   in the cell types that shouldn't have the markers, and the run with
+#|   the empty droplets lowers the surfactant markers more. With the empty
+#|   droplets, the mitochondrial markers fall to zero or far lower in
+#|   several cell types; without them, they barely change.
 assay(nuclei, "noBackground") <- decontXcounts(noBackground)
 assay(nuclei, "withBackground") <- decontXcounts(withBackground)
 
