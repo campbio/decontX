@@ -16,6 +16,9 @@ knitr::opts_chunk$set(
   fig.path = "decontPro_pbmc10k-figures/",
   dev = "png",
   dpi = 96,
+  # No captions: each figure has alt text (fig.alt) instead, and without
+  # an empty caption knitr writes "plot of chunk <label>" under it
+  fig.cap = "",
   message = FALSE
 )
 ```
@@ -312,12 +315,24 @@ should be near zero. First the run with the default settings, then the
 run with the empty droplets:
 
 ```{r density_default, fig.width = 10, fig.height = 6}
+#| fig.alt: >
+#|   Density plots of eight ADTs before and after decontamination with
+#|   the default settings: CD3, CD4, CD8a, CD14, CD16, CD19, CD15 and the
+#|   IgG1 isotype control. For the markers, the low peak of the cells
+#|   without the protein moves to or near zero and the high peak stays. CD15
+#|   moves only a little lower, and the IgG1 control mostly moves toward
+#|   zero.
 features <- c("CD3", "CD4", "CD8a", "CD14", "CD16", "CD19", "CD15",
               "IgG1_control")
 plotDensity(cells, default$decontaminated_counts, features)
 ```
 
 ```{r density_background, fig.width = 10, fig.height = 6}
+#| fig.alt: >
+#|   The same eight density plots for the run with the empty droplets.
+#|   The low peaks of the markers again move to zero and the high peaks
+#|   stay. CD15 now moves far below its original peak, and the IgG1
+#|   control moves almost entirely to zero.
 plotDensity(cells, withEmpty$decontaminated_counts, features)
 ```
 
@@ -325,6 +340,13 @@ plotDensity(cells, withEmpty$decontaminated_counts, features)
 before and after decontamination:
 
 ```{r box_by_type, fig.width = 12, fig.height = 7}
+#| fig.alt: >
+#|   Box plots of CD3, CD4, CD8a, CD14, CD16 and CD19 counts in each cell
+#|   type, before and after decontamination with the empty droplets. Each
+#|   marker keeps its counts in the cell types that have it, such as CD3
+#|   in the T cells, CD14 in the CD14 monocytes and CD19 in the B cells,
+#|   and falls to near zero in the others. In the mixed group, CD16 falls
+#|   to near zero, while the NK cells keep theirs.
 plotBoxByCluster(
   cells, withEmpty$decontaminated_counts, cellType,
   c("CD3", "CD4", "CD8a", "CD14", "CD16", "CD19")
@@ -367,11 +389,6 @@ round(cbind(
 )[c("CD3", "CD4", "CD8a", "CD45RA", "CD45RO"), ], 2)
 ```
 
-```{r density_coarse, fig.width = 10, fig.height = 6}
-plotDensity(cells, coarse$decontaminated_counts,
-            c("CD3", "CD4", "CD8a", "CD45RA"))
-```
-
 ```{r lost_marker, include = FALSE}
 lostMarker <- names(which.max(removedCoarse[c("CD4", "CD8a")]))
 keptMarker <- setdiff(c("CD4", "CD8a"), lostMarker)
@@ -380,16 +397,27 @@ keptMarker <- setdiff(c("CD4", "CD8a"), lostMarker)
 stopifnot(removedCoarse[lostMarker] > 0.8,
           removedCoarse[keptMarker] < 0.8,
           removedCoarse["CD45RA"] > removedDefault["CD45RA"])
+# The alt text of the next figure, which names the marker lost
+coarseAlt <- paste0(
+  "Density plots of CD3, CD4, CD8a and CD45RA after decontamination ",
+  "with one label for all T cells. The high ", lostMarker, " peak ",
+  "disappears, the other markers keep their high peaks, and the high ",
+  "CD45RA peak of the naive T cells shrinks."
+)
+```
+
+```{r density_coarse, fig.width = 10, fig.height = 6}
+#| fig.alt: !expr coarseAlt
+plotDensity(cells, coarse$decontaminated_counts,
+            c("CD3", "CD4", "CD8a", "CD45RA"))
 ```
 
 With one T-cell label, DecontPro removes most of the `r lostMarker`
 counts, the marker of one kind of T cell, and the naive T cells' CD45RA
 peak shrinks. Within the T cells, it treats real differences between
-cells as contamination. With such labels the result also depends on
-the seed (the `seed` argument): with other seeds, it can remove most of
-the `r keptMarker` counts too. If the decontaminated counts lose a peak
-that the markers say is real, check whether your labels keep the cells
-that have the protein apart from the cells that don't.
+cells as contamination. If the decontaminated counts lose a peak that
+the markers say is real, check whether your labels keep the cells that
+have the protein apart from the cells that don't.
 
 # Summary
 
