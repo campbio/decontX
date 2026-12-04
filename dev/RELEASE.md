@@ -37,8 +37,12 @@ git remote add bioc git@git.bioconductor.org:packages/decontX
    each `<name>.Rmd.orig`, look over the results and figures, and
    commit the `.Rmd` files and `-figures/` folders. Each knit downloads
    its data and takes several minutes.
-6. Update `NEWS.md` with a section for the new release version.
-7. Bump `Version:` in DESCRIPTION (z increment) and push `devel` to
+6. Run `Rscript dev/check-decontpro-fit.R` with this checkout installed.
+   It fits a simulated 184-ADT panel and stops if decontPro removes a
+   share of the counts outside 10% to 25% (ADR-0011, #153). Run it too
+   after any change to rstan, StanHeaders or `inst/stan/shrinkage.stan`.
+7. Update `NEWS.md` with a section for the new release version.
+8. Bump `Version:` in DESCRIPTION (z increment) and push `devel` to
    both GitHub and `bioc/devel`.
 
 ## At release

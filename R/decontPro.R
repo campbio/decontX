@@ -445,14 +445,16 @@ setMethod("decontPro", "ANY", function(filtered_counts,
 
 # Starting values for every parameter of the Stan model, for N ADTs, M
 # droplets and K cell types, so that Stan draws no random start (#148).
-# Each native profile r starts uniform, the centre of the simplex. Starting
-# it at the cell type's observed ADT proportions, which include the
-# contamination, led to worse fits. Stan takes r as cell types x ADTs,
-# delta as droplets x ADTs and background as ADTs x droplets; rstan
-# silently ignores an r given as a list.
+# Each native profile r starts uniform, the centre of the simplex: its
+# N - 1 free values r_free start at 0, which the model's stick-breaking
+# maps to 1/N for every ADT (ADR-0011). Starting r at the cell type's
+# observed ADT proportions, which include the contamination, led to worse
+# fits. Stan takes r_free as cell types x (ADTs - 1), delta as droplets x
+# ADTs and background as ADTs x droplets; rstan silently ignores a start
+# of the wrong form, such as a list of vectors.
 .decontProInits <- function(N, M, K) {
   list(
-    r = matrix(1 / N, K, N),
+    r_free = matrix(0, K, N - 1),
     delta = matrix(1e-4, M, N),
     background = matrix(1e-2, N, M),
     delta_mean = rep(1e-4, M),

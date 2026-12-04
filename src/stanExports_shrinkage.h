@@ -27,53 +27,189 @@ namespace model_shrinkage_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 46> locations_array__ =
+static constexpr std::array<const char*, 77> locations_array__ =
   {" (found before start of program)",
-  " (in 'shrinkage', line 14, column 2 to column 24)",
-  " (in 'shrinkage', line 15, column 2 to column 56)",
-  " (in 'shrinkage', line 16, column 2 to column 49)",
-  " (in 'shrinkage', line 17, column 2 to column 45)",
-  " (in 'shrinkage', line 18, column 2 to column 52)",
-  " (in 'shrinkage', line 19, column 2 to column 24)",
-  " (in 'shrinkage', line 20, column 2 to column 24)",
-  " (in 'shrinkage', line 23, column 2 to column 30)",
-  " (in 'shrinkage', line 24, column 2 to column 35)",
-  " (in 'shrinkage', line 26, column 4 to column 44)",
-  " (in 'shrinkage', line 25, column 15 to line 27, column 3)",
-  " (in 'shrinkage', line 25, column 2 to line 27, column 3)",
-  " (in 'shrinkage', line 30, column 4 to column 54)",
-  " (in 'shrinkage', line 29, column 15 to line 31, column 3)",
-  " (in 'shrinkage', line 29, column 2 to line 31, column 3)",
-  " (in 'shrinkage', line 36, column 8 to line 38, column 55)",
-  " (in 'shrinkage', line 35, column 19 to line 39, column 7)",
-  " (in 'shrinkage', line 35, column 6 to line 39, column 7)",
-  " (in 'shrinkage', line 34, column 17 to line 40, column 5)",
-  " (in 'shrinkage', line 34, column 4 to line 40, column 5)",
-  " (in 'shrinkage', line 33, column 26 to line 41, column 3)",
-  " (in 'shrinkage', line 33, column 2 to line 41, column 3)",
-  " (in 'shrinkage', line 2, column 2 to column 8)",
-  " (in 'shrinkage', line 3, column 2 to column 8)",
-  " (in 'shrinkage', line 4, column 2 to column 8)",
-  " (in 'shrinkage', line 5, column 8 to column 9)",
-  " (in 'shrinkage', line 5, column 2 to column 36)",
-  " (in 'shrinkage', line 6, column 8 to column 9)",
-  " (in 'shrinkage', line 6, column 11 to column 12)",
-  " (in 'shrinkage', line 6, column 2 to column 36)",
-  " (in 'shrinkage', line 7, column 8 to column 9)",
-  " (in 'shrinkage', line 7, column 2 to column 29)",
-  " (in 'shrinkage', line 8, column 2 to column 43)",
-  " (in 'shrinkage', line 9, column 10 to column 11)",
-  " (in 'shrinkage', line 9, column 2 to column 15)",
-  " (in 'shrinkage', line 10, column 2 to column 16)",
-  " (in 'shrinkage', line 11, column 2 to column 21)",
-  " (in 'shrinkage', line 14, column 8 to column 9)",
-  " (in 'shrinkage', line 14, column 19 to column 20)",
-  " (in 'shrinkage', line 15, column 8 to column 9)",
-  " (in 'shrinkage', line 15, column 42 to column 43)",
-  " (in 'shrinkage', line 16, column 8 to column 9)",
-  " (in 'shrinkage', line 16, column 40 to column 41)",
-  " (in 'shrinkage', line 17, column 31 to column 32)",
-  " (in 'shrinkage', line 18, column 33 to column 34)"};
+  " (in 'shrinkage', line 49, column 2 to column 32)",
+  " (in 'shrinkage', line 50, column 2 to column 56)",
+  " (in 'shrinkage', line 51, column 2 to column 49)",
+  " (in 'shrinkage', line 52, column 2 to column 45)",
+  " (in 'shrinkage', line 53, column 2 to column 52)",
+  " (in 'shrinkage', line 54, column 2 to column 24)",
+  " (in 'shrinkage', line 55, column 2 to column 24)",
+  " (in 'shrinkage', line 58, column 2 to column 24)",
+  " (in 'shrinkage', line 60, column 4 to column 45)",
+  " (in 'shrinkage', line 59, column 17 to line 61, column 3)",
+  " (in 'shrinkage', line 59, column 2 to line 61, column 3)",
+  " (in 'shrinkage', line 65, column 4 to column 52)",
+  " (in 'shrinkage', line 64, column 17 to line 66, column 3)",
+  " (in 'shrinkage', line 64, column 2 to line 66, column 3)",
+  " (in 'shrinkage', line 67, column 2 to column 30)",
+  " (in 'shrinkage', line 68, column 2 to column 35)",
+  " (in 'shrinkage', line 70, column 4 to column 44)",
+  " (in 'shrinkage', line 69, column 15 to line 71, column 3)",
+  " (in 'shrinkage', line 69, column 2 to line 71, column 3)",
+  " (in 'shrinkage', line 74, column 4 to column 54)",
+  " (in 'shrinkage', line 73, column 15 to line 75, column 3)",
+  " (in 'shrinkage', line 73, column 2 to line 75, column 3)",
+  " (in 'shrinkage', line 80, column 8 to line 82, column 55)",
+  " (in 'shrinkage', line 79, column 19 to line 83, column 7)",
+  " (in 'shrinkage', line 79, column 6 to line 83, column 7)",
+  " (in 'shrinkage', line 78, column 17 to line 84, column 5)",
+  " (in 'shrinkage', line 78, column 4 to line 84, column 5)",
+  " (in 'shrinkage', line 77, column 26 to line 85, column 3)",
+  " (in 'shrinkage', line 77, column 2 to line 85, column 3)",
+  " (in 'shrinkage', line 37, column 2 to column 8)",
+  " (in 'shrinkage', line 38, column 2 to column 8)",
+  " (in 'shrinkage', line 39, column 2 to column 8)",
+  " (in 'shrinkage', line 40, column 8 to column 9)",
+  " (in 'shrinkage', line 40, column 2 to column 36)",
+  " (in 'shrinkage', line 41, column 8 to column 9)",
+  " (in 'shrinkage', line 41, column 11 to column 12)",
+  " (in 'shrinkage', line 41, column 2 to column 36)",
+  " (in 'shrinkage', line 42, column 8 to column 9)",
+  " (in 'shrinkage', line 42, column 2 to column 29)",
+  " (in 'shrinkage', line 43, column 2 to column 43)",
+  " (in 'shrinkage', line 44, column 10 to column 11)",
+  " (in 'shrinkage', line 44, column 2 to column 15)",
+  " (in 'shrinkage', line 45, column 2 to column 16)",
+  " (in 'shrinkage', line 46, column 2 to column 21)",
+  " (in 'shrinkage', line 49, column 8 to column 9)",
+  " (in 'shrinkage', line 49, column 18 to column 23)",
+  " (in 'shrinkage', line 50, column 8 to column 9)",
+  " (in 'shrinkage', line 50, column 42 to column 43)",
+  " (in 'shrinkage', line 51, column 8 to column 9)",
+  " (in 'shrinkage', line 51, column 40 to column 41)",
+  " (in 'shrinkage', line 52, column 31 to column 32)",
+  " (in 'shrinkage', line 53, column 33 to column 34)",
+  " (in 'shrinkage', line 58, column 8 to column 9)",
+  " (in 'shrinkage', line 58, column 19 to column 20)",
+  " (in 'shrinkage', line 8, column 4 to column 22)",
+  " (in 'shrinkage', line 9, column 11 to column 18)",
+  " (in 'shrinkage', line 9, column 4 to column 22)",
+  " (in 'shrinkage', line 10, column 4 to column 23)",
+  " (in 'shrinkage', line 12, column 6 to column 41)",
+  " (in 'shrinkage', line 13, column 6 to column 40)",
+  " (in 'shrinkage', line 14, column 6 to column 24)",
+  " (in 'shrinkage', line 11, column 21 to line 15, column 5)",
+  " (in 'shrinkage', line 11, column 4 to line 15, column 5)",
+  " (in 'shrinkage', line 16, column 4 to column 27)",
+  " (in 'shrinkage', line 17, column 4 to column 13)",
+  " (in 'shrinkage', line 7, column 42 to line 18, column 3)",
+  " (in 'shrinkage', line 25, column 4 to column 22)",
+  " (in 'shrinkage', line 26, column 4 to column 23)",
+  " (in 'shrinkage', line 27, column 4 to column 16)",
+  " (in 'shrinkage', line 29, column 6 to column 41)",
+  " (in 'shrinkage', line 30, column 6 to column 62)",
+  " (in 'shrinkage', line 31, column 6 to column 46)",
+  " (in 'shrinkage', line 28, column 21 to line 32, column 5)",
+  " (in 'shrinkage', line 28, column 4 to line 32, column 5)",
+  " (in 'shrinkage', line 33, column 4 to column 14)",
+  " (in 'shrinkage', line 24, column 44 to line 34, column 3)"};
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>* = nullptr>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,1>
+stick_breaking_simplex(const T0__& y_arg__, std::ostream* pstream__);
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>* = nullptr>
+stan::return_type_t<stan::base_type_t<T0__>>
+stick_breaking_log_abs_det(const T0__& y_arg__, std::ostream* pstream__);
+// vector stick_breaking_simplex(vector)
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>*>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,1>
+stick_breaking_simplex(const T0__& y_arg__, std::ostream* pstream__) {
+  using local_scalar_t__ = stan::return_type_t<stan::base_type_t<T0__>>;
+  int current_statement__ = 0;
+  // suppress unused var warning
+  (void) current_statement__;
+  const auto& y = stan::math::to_ref(y_arg__);
+  static constexpr bool propto__ = true;
+  // suppress unused var warning
+  (void) propto__;
+  local_scalar_t__ DUMMY_VAR__(std::numeric_limits<double>::quiet_NaN());
+  // suppress unused var warning
+  (void) DUMMY_VAR__;
+  try {
+    int Km1 = std::numeric_limits<int>::min();
+    current_statement__ = 55;
+    Km1 = stan::math::rows(y);
+    current_statement__ = 56;
+    stan::math::validate_non_negative_index("x", "Km1 + 1", (Km1 + 1));
+    Eigen::Matrix<local_scalar_t__,-1,1> x =
+      Eigen::Matrix<local_scalar_t__,-1,1>::Constant((Km1 + 1), DUMMY_VAR__);
+    local_scalar_t__ stick_len = DUMMY_VAR__;
+    current_statement__ = 58;
+    stick_len = stan::math::promote_scalar<local_scalar_t__>(1);
+    current_statement__ = 63;
+    for (int k = 1; k <= Km1; ++k) {
+      local_scalar_t__ adj = DUMMY_VAR__;
+      current_statement__ = 59;
+      adj = (stan::model::rvalue(y, "y", stan::model::index_uni(k)) -
+        stan::math::log(((Km1 - k) + 1)));
+      current_statement__ = 60;
+      stan::model::assign(x, (stick_len * stan::math::inv_logit(adj)),
+        "assigning variable x", stan::model::index_uni(k));
+      current_statement__ = 61;
+      stick_len = (stick_len -
+        stan::model::rvalue(x, "x", stan::model::index_uni(k)));
+    }
+    current_statement__ = 64;
+    stan::model::assign(x, stick_len, "assigning variable x",
+      stan::model::index_uni((Km1 + 1)));
+    current_statement__ = 65;
+    return x;
+  } catch (const std::exception& e) {
+    stan::lang::rethrow_located(e, locations_array__[current_statement__]);
+  }
+}
+// real stick_breaking_log_abs_det(vector)
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>*>
+stan::return_type_t<stan::base_type_t<T0__>>
+stick_breaking_log_abs_det(const T0__& y_arg__, std::ostream* pstream__) {
+  using local_scalar_t__ = stan::return_type_t<stan::base_type_t<T0__>>;
+  int current_statement__ = 0;
+  // suppress unused var warning
+  (void) current_statement__;
+  const auto& y = stan::math::to_ref(y_arg__);
+  static constexpr bool propto__ = true;
+  // suppress unused var warning
+  (void) propto__;
+  local_scalar_t__ DUMMY_VAR__(std::numeric_limits<double>::quiet_NaN());
+  // suppress unused var warning
+  (void) DUMMY_VAR__;
+  try {
+    int Km1 = std::numeric_limits<int>::min();
+    current_statement__ = 67;
+    Km1 = stan::math::rows(y);
+    local_scalar_t__ stick_len = DUMMY_VAR__;
+    current_statement__ = 68;
+    stick_len = stan::math::promote_scalar<local_scalar_t__>(1);
+    local_scalar_t__ lj = DUMMY_VAR__;
+    current_statement__ = 69;
+    lj = stan::math::promote_scalar<local_scalar_t__>(0);
+    current_statement__ = 74;
+    for (int k = 1; k <= Km1; ++k) {
+      local_scalar_t__ adj = DUMMY_VAR__;
+      current_statement__ = 70;
+      adj = (stan::model::rvalue(y, "y", stan::model::index_uni(k)) -
+        stan::math::log(((Km1 - k) + 1)));
+      current_statement__ = 71;
+      lj = (lj + ((stan::math::log(stick_len) -
+        stan::math::log1p_exp(-(adj))) - stan::math::log1p_exp(adj)));
+      current_statement__ = 72;
+      stick_len = (stick_len - (stick_len * stan::math::inv_logit(adj)));
+    }
+    current_statement__ = 75;
+    return lj;
+  } catch (const std::exception& e) {
+    stan::lang::rethrow_located(e, locations_array__[current_statement__]);
+  }
+}
 #include <stan_meta_header.hpp>
 class model_shrinkage final : public model_base_crtp<model_shrinkage> {
 private:
@@ -87,6 +223,7 @@ private:
   Eigen::Matrix<double,-1,1> p_data__;
   double delta_sd;
   double background_sd;
+  int r_free_2dim__;
   Eigen::Map<Eigen::Matrix<double,-1,1>> p{nullptr, 0};
 public:
   ~model_shrinkage() {}
@@ -110,47 +247,47 @@ public:
     try {
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      current_statement__ = 23;
+      current_statement__ = 30;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
       N = std::numeric_limits<int>::min();
-      current_statement__ = 23;
+      current_statement__ = 30;
       N = context__.vals_i("N")[(1 - 1)];
-      current_statement__ = 24;
+      current_statement__ = 31;
       context__.validate_dims("data initialization", "M", "int",
         std::vector<size_t>{});
       M = std::numeric_limits<int>::min();
-      current_statement__ = 24;
+      current_statement__ = 31;
       M = context__.vals_i("M")[(1 - 1)];
-      current_statement__ = 25;
+      current_statement__ = 32;
       context__.validate_dims("data initialization", "K", "int",
         std::vector<size_t>{});
       K = std::numeric_limits<int>::min();
-      current_statement__ = 25;
+      current_statement__ = 32;
       K = context__.vals_i("K")[(1 - 1)];
-      current_statement__ = 26;
+      current_statement__ = 33;
       stan::math::validate_non_negative_index("cell_type", "M", M);
-      current_statement__ = 27;
+      current_statement__ = 34;
       context__.validate_dims("data initialization", "cell_type", "int",
         std::vector<size_t>{static_cast<size_t>(M)});
       cell_type = std::vector<int>(M, std::numeric_limits<int>::min());
-      current_statement__ = 27;
+      current_statement__ = 34;
       cell_type = context__.vals_i("cell_type");
-      current_statement__ = 27;
+      current_statement__ = 34;
       stan::math::check_greater_or_equal(function__, "cell_type", cell_type,
         1);
-      current_statement__ = 28;
+      current_statement__ = 35;
       stan::math::validate_non_negative_index("counts", "N", N);
-      current_statement__ = 29;
+      current_statement__ = 36;
       stan::math::validate_non_negative_index("counts", "M", M);
-      current_statement__ = 30;
+      current_statement__ = 37;
       context__.validate_dims("data initialization", "counts", "int",
         std::vector<size_t>{static_cast<size_t>(N), static_cast<size_t>(M)});
       counts = std::vector<std::vector<int>>(N,
                  std::vector<int>(M, std::numeric_limits<int>::min()));
       {
         std::vector<int> counts_flat__;
-        current_statement__ = 30;
+        current_statement__ = 37;
         counts_flat__ = context__.vals_i("counts");
         pos__ = 1;
         for (int sym1__ = 1; sym1__ <= M; ++sym1__) {
@@ -162,33 +299,33 @@ public:
           }
         }
       }
-      current_statement__ = 30;
+      current_statement__ = 37;
       stan::math::check_greater_or_equal(function__, "counts", counts, 0);
-      current_statement__ = 31;
+      current_statement__ = 38;
       stan::math::validate_non_negative_index("OC", "M", M);
-      current_statement__ = 32;
+      current_statement__ = 39;
       context__.validate_dims("data initialization", "OC", "int",
         std::vector<size_t>{static_cast<size_t>(M)});
       OC = std::vector<int>(M, std::numeric_limits<int>::min());
-      current_statement__ = 32;
+      current_statement__ = 39;
       OC = context__.vals_i("OC");
-      current_statement__ = 32;
+      current_statement__ = 39;
       stan::math::check_greater_or_equal(function__, "OC", OC, 1);
-      current_statement__ = 33;
+      current_statement__ = 40;
       context__.validate_dims("data initialization", "run_estimation", "int",
         std::vector<size_t>{});
       run_estimation = std::numeric_limits<int>::min();
-      current_statement__ = 33;
+      current_statement__ = 40;
       run_estimation = context__.vals_i("run_estimation")[(1 - 1)];
-      current_statement__ = 33;
+      current_statement__ = 40;
       stan::math::check_greater_or_equal(function__, "run_estimation",
         run_estimation, 0);
-      current_statement__ = 33;
+      current_statement__ = 40;
       stan::math::check_less_or_equal(function__, "run_estimation",
         run_estimation, 1);
-      current_statement__ = 34;
+      current_statement__ = 41;
       stan::math::validate_non_negative_index("p", "N", N);
-      current_statement__ = 35;
+      current_statement__ = 42;
       context__.validate_dims("data initialization", "p", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
       p_data__ = Eigen::Matrix<double,-1,1>::Constant(N,
@@ -196,7 +333,7 @@ public:
       new (&p) Eigen::Map<Eigen::Matrix<double,-1,1>>(p_data__.data(), N);
       {
         std::vector<local_scalar_t__> p_flat__;
-        current_statement__ = 35;
+        current_statement__ = 42;
         p_flat__ = context__.vals_r("p");
         pos__ = 1;
         for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
@@ -205,40 +342,49 @@ public:
           pos__ = (pos__ + 1);
         }
       }
-      current_statement__ = 35;
+      current_statement__ = 42;
       stan::math::check_simplex(function__, "p", p);
-      current_statement__ = 36;
+      current_statement__ = 43;
       context__.validate_dims("data initialization", "delta_sd", "double",
         std::vector<size_t>{});
       delta_sd = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 36;
+      current_statement__ = 43;
       delta_sd = context__.vals_r("delta_sd")[(1 - 1)];
-      current_statement__ = 37;
+      current_statement__ = 44;
       context__.validate_dims("data initialization", "background_sd",
         "double", std::vector<size_t>{});
       background_sd = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 37;
-      background_sd = context__.vals_r("background_sd")[(1 - 1)];
-      current_statement__ = 38;
-      stan::math::validate_non_negative_index("r", "K", K);
-      current_statement__ = 39;
-      stan::math::validate_positive_index("r", "N", N);
-      current_statement__ = 40;
-      stan::math::validate_non_negative_index("background", "N", N);
-      current_statement__ = 41;
-      stan::math::validate_non_negative_index("background", "M", M);
-      current_statement__ = 42;
-      stan::math::validate_non_negative_index("delta", "M", M);
-      current_statement__ = 43;
-      stan::math::validate_non_negative_index("delta", "N", N);
       current_statement__ = 44;
-      stan::math::validate_non_negative_index("delta_mean", "M", M);
+      background_sd = context__.vals_r("background_sd")[(1 - 1)];
       current_statement__ = 45;
+      stan::math::validate_non_negative_index("r_free", "K", K);
+      current_statement__ = 46;
+      r_free_2dim__ = std::numeric_limits<int>::min();
+      current_statement__ = 46;
+      r_free_2dim__ = (N - 1);
+      current_statement__ = 46;
+      stan::math::validate_non_negative_index("r_free", "N - 1",
+        r_free_2dim__);
+      current_statement__ = 47;
+      stan::math::validate_non_negative_index("background", "N", N);
+      current_statement__ = 48;
+      stan::math::validate_non_negative_index("background", "M", M);
+      current_statement__ = 49;
+      stan::math::validate_non_negative_index("delta", "M", M);
+      current_statement__ = 50;
+      stan::math::validate_non_negative_index("delta", "N", N);
+      current_statement__ = 51;
+      stan::math::validate_non_negative_index("delta_mean", "M", M);
+      current_statement__ = 52;
       stan::math::validate_non_negative_index("background_mean", "N", N);
+      current_statement__ = 53;
+      stan::math::validate_non_negative_index("r", "K", K);
+      current_statement__ = 54;
+      stan::math::validate_non_negative_index("r", "N", N);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
-    num_params_r__ = (K * (N - 1)) + (N * M) + (M * N) + M + N + 1 + 1;
+    num_params_r__ = (K * r_free_2dim__) + (N * M) + (M * N) + M + N + 1 + 1;
   }
   inline std::string model_name() const final {
     return "model_shrinkage";
@@ -272,10 +418,10 @@ public:
     (void) function__;
     try {
       current_statement__ = 1;
-      auto r =
-        in__.template read_constrain_simplex<
-          std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>,
-          jacobian__>(lp__, K, N);
+      auto r_free =
+        in__.template read<
+          std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(K,
+          r_free_2dim__);
       current_statement__ = 2;
       auto background =
         in__.template read_constrain_lub<
@@ -302,25 +448,45 @@ public:
       auto tau_b =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
+      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> r =
+        std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(K,
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__));
+      current_statement__ = 11;
+      for (int k = 1; k <= K; ++k) {
+        current_statement__ = 9;
+        stan::model::assign(r,
+          stick_breaking_simplex(
+            stan::model::rvalue(r_free, "r_free", stan::model::index_uni(k)),
+            pstream__), "assigning variable r", stan::model::index_uni(k));
+      }
+      current_statement__ = 8;
+      stan::math::check_simplex(function__, "r", r);
       {
-        current_statement__ = 8;
+        current_statement__ = 14;
+        for (int k = 1; k <= K; ++k) {
+          current_statement__ = 12;
+          lp_accum__.add(stick_breaking_log_abs_det(
+                           stan::model::rvalue(r_free, "r_free",
+                             stan::model::index_uni(k)), pstream__));
+        }
+        current_statement__ = 15;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(tau_a,
                          static_cast<double>(0), delta_sd));
-        current_statement__ = 9;
+        current_statement__ = 16;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(tau_b,
                          static_cast<double>(0), background_sd));
-        current_statement__ = 12;
+        current_statement__ = 19;
         for (int m = 1; m <= M; ++m) {
-          current_statement__ = 10;
+          current_statement__ = 17;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(
                            stan::model::rvalue(delta, "delta",
                              stan::model::index_uni(m)),
                            stan::model::rvalue(delta_mean, "delta_mean",
                              stan::model::index_uni(m)), tau_a));
         }
-        current_statement__ = 15;
+        current_statement__ = 22;
         for (int n = 1; n <= N; ++n) {
-          current_statement__ = 13;
+          current_statement__ = 20;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(
                            stan::model::rvalue(background, "background",
                              stan::model::index_uni(n)),
@@ -328,13 +494,13 @@ public:
                              "background_mean", stan::model::index_uni(n)),
                            tau_b));
         }
-        current_statement__ = 22;
+        current_statement__ = 29;
         if (stan::math::logical_eq(run_estimation, 1)) {
-          current_statement__ = 20;
+          current_statement__ = 27;
           for (int n = 1; n <= N; ++n) {
-            current_statement__ = 18;
+            current_statement__ = 25;
             for (int m = 1; m <= M; ++m) {
-              current_statement__ = 16;
+              current_statement__ = 23;
               lp_accum__.add(stan::math::poisson_lpmf<propto__>(
                                stan::model::rvalue(counts, "counts",
                                  stan::model::index_uni(n),
@@ -402,10 +568,10 @@ public:
     (void) function__;
     try {
       current_statement__ = 1;
-      auto r =
-        in__.template read_constrain_simplex<
-          std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>,
-          jacobian__>(lp__, K, N);
+      auto r_free =
+        in__.template read<
+          std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(K,
+          r_free_2dim__);
       current_statement__ = 2;
       auto background =
         in__.template read_constrain_lub<
@@ -432,25 +598,45 @@ public:
       auto tau_b =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
+      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> r =
+        std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(K,
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__));
+      current_statement__ = 11;
+      for (int k = 1; k <= K; ++k) {
+        current_statement__ = 9;
+        stan::model::assign(r,
+          stick_breaking_simplex(
+            stan::model::rvalue(r_free, "r_free", stan::model::index_uni(k)),
+            pstream__), "assigning variable r", stan::model::index_uni(k));
+      }
+      current_statement__ = 8;
+      stan::math::check_simplex(function__, "r", r);
       {
-        current_statement__ = 8;
+        current_statement__ = 14;
+        for (int k = 1; k <= K; ++k) {
+          current_statement__ = 12;
+          lp_accum__.add(stick_breaking_log_abs_det(
+                           stan::model::rvalue(r_free, "r_free",
+                             stan::model::index_uni(k)), pstream__));
+        }
+        current_statement__ = 15;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(tau_a,
                          static_cast<double>(0), delta_sd));
-        current_statement__ = 9;
+        current_statement__ = 16;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(tau_b,
                          static_cast<double>(0), background_sd));
-        current_statement__ = 12;
+        current_statement__ = 19;
         for (int m = 1; m <= M; ++m) {
-          current_statement__ = 10;
+          current_statement__ = 17;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(
                            stan::model::rvalue(delta, "delta",
                              stan::model::index_uni(m)),
                            stan::model::rvalue(delta_mean, "delta_mean",
                              stan::model::index_uni(m)), tau_a));
         }
-        current_statement__ = 15;
+        current_statement__ = 22;
         for (int n = 1; n <= N; ++n) {
-          current_statement__ = 13;
+          current_statement__ = 20;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(
                            stan::model::rvalue(background, "background",
                              stan::model::index_uni(n)),
@@ -458,13 +644,13 @@ public:
                              "background_mean", stan::model::index_uni(n)),
                            tau_b));
         }
-        current_statement__ = 22;
+        current_statement__ = 29;
         if (stan::math::logical_eq(run_estimation, 1)) {
-          current_statement__ = 20;
+          current_statement__ = 27;
           for (int n = 1; n <= N; ++n) {
-            current_statement__ = 18;
+            current_statement__ = 25;
             for (int m = 1; m <= M; ++m) {
-              current_statement__ = 16;
+              current_statement__ = 23;
               lp_accum__.add(stan::math::poisson_lpmf<propto__>(
                                stan::model::rvalue(counts, "counts",
                                  stan::model::index_uni(n),
@@ -543,10 +729,10 @@ public:
     (void) function__;
     try {
       current_statement__ = 1;
-      auto r =
-        in__.template read_constrain_simplex<
-          std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>,
-          jacobian__>(lp__, K, N);
+      auto r_free =
+        in__.template read<
+          std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(K,
+          r_free_2dim__);
       current_statement__ = 2;
       auto background =
         in__.template read_constrain_lub<
@@ -573,10 +759,14 @@ public:
       auto tau_b =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
+      std::vector<Eigen::Matrix<double,-1,1>> r =
+        std::vector<Eigen::Matrix<double,-1,1>>(K,
+          Eigen::Matrix<double,-1,1>::Constant(N,
+            std::numeric_limits<double>::quiet_NaN()));
       current_statement__ = 1;
-      for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
+      for (int sym1__ = 1; sym1__ <= r_free_2dim__; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
-          out__.write(r[(sym2__ - 1)][(sym1__ - 1)]);
+          out__.write(r_free[(sym2__ - 1)][(sym1__ - 1)]);
         }
       }
       current_statement__ = 2;
@@ -599,6 +789,24 @@ public:
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
+      }
+      current_statement__ = 11;
+      for (int k = 1; k <= K; ++k) {
+        current_statement__ = 9;
+        stan::model::assign(r,
+          stick_breaking_simplex(
+            stan::model::rvalue(r_free, "r_free", stan::model::index_uni(k)),
+            pstream__), "assigning variable r", stan::model::index_uni(k));
+      }
+      current_statement__ = 8;
+      stan::math::check_simplex(function__, "r", r);
+      if (emit_transformed_parameters__) {
+        current_statement__ = 8;
+        for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
+          for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
+            out__.write(r[(sym2__ - 1)][(sym1__ - 1)]);
+          }
+        }
       }
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
@@ -623,19 +831,20 @@ public:
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> r =
+      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> r_free =
         std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(K,
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__));
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(r_free_2dim__,
+            DUMMY_VAR__));
       current_statement__ = 1;
-      for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
+      for (int sym1__ = 1; sym1__ <= r_free_2dim__; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
           current_statement__ = 1;
-          stan::model::assign(r, in__.read<local_scalar_t__>(),
-            "assigning variable r", stan::model::index_uni(sym2__),
+          stan::model::assign(r_free, in__.read<local_scalar_t__>(),
+            "assigning variable r_free", stan::model::index_uni(sym2__),
             stan::model::index_uni(sym1__));
         }
       }
-      out__.write_free_simplex(r);
+      out__.write(r_free);
       std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> background =
         std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(N,
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(M, DUMMY_VAR__));
@@ -702,8 +911,9 @@ public:
     (void) DUMMY_VAR__;
     try {
       current_statement__ = 1;
-      context__.validate_dims("parameter initialization", "r", "double",
-        std::vector<size_t>{static_cast<size_t>(K), static_cast<size_t>(N)});
+      context__.validate_dims("parameter initialization", "r_free", "double",
+        std::vector<size_t>{static_cast<size_t>(K),
+          static_cast<size_t>(r_free_2dim__)});
       current_statement__ = 2;
       context__.validate_dims("parameter initialization", "background",
         "double",
@@ -725,24 +935,25 @@ public:
         std::vector<size_t>{});
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> r =
+      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> r_free =
         std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(K,
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__));
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(r_free_2dim__,
+            DUMMY_VAR__));
       {
-        std::vector<local_scalar_t__> r_flat__;
+        std::vector<local_scalar_t__> r_free_flat__;
         current_statement__ = 1;
-        r_flat__ = context__.vals_r("r");
+        r_free_flat__ = context__.vals_r("r_free");
         pos__ = 1;
-        for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
+        for (int sym1__ = 1; sym1__ <= r_free_2dim__; ++sym1__) {
           for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
-            stan::model::assign(r, r_flat__[(pos__ - 1)],
-              "assigning variable r", stan::model::index_uni(sym2__),
+            stan::model::assign(r_free, r_free_flat__[(pos__ - 1)],
+              "assigning variable r_free", stan::model::index_uni(sym2__),
               stan::model::index_uni(sym1__));
             pos__ = (pos__ + 1);
           }
         }
       }
-      out__.write_free_simplex(r);
+      out__.write(r_free);
       std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> background =
         std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(N,
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(M, DUMMY_VAR__));
@@ -824,9 +1035,13 @@ public:
   get_param_names(std::vector<std::string>& names__, const bool
                   emit_transformed_parameters__ = true, const bool
                   emit_generated_quantities__ = true) const {
-    names__ = std::vector<std::string>{"r", "background", "delta",
+    names__ = std::vector<std::string>{"r_free", "background", "delta",
                 "delta_mean", "background_mean", "tau_a", "tau_b"};
-    if (emit_transformed_parameters__) {}
+    if (emit_transformed_parameters__) {
+      std::vector<std::string> temp{"r"};
+      names__.reserve(names__.size() + temp.size());
+      names__.insert(names__.end(), temp.begin(), temp.end());
+    }
     if (emit_generated_quantities__) {}
   }
   inline void
@@ -835,7 +1050,8 @@ public:
            emit_generated_quantities__ = true) const {
     dimss__ = std::vector<std::vector<size_t>>{std::vector<size_t>{static_cast<
                                                                     size_t>(K),
-                                                 static_cast<size_t>(N)},
+                                                 static_cast<size_t>(
+                                                   r_free_2dim__)},
                 std::vector<size_t>{static_cast<size_t>(N),
                   static_cast<size_t>(M)},
                 std::vector<size_t>{static_cast<size_t>(M),
@@ -843,16 +1059,22 @@ public:
                 std::vector<size_t>{static_cast<size_t>(M)},
                 std::vector<size_t>{static_cast<size_t>(N)},
                 std::vector<size_t>{}, std::vector<size_t>{}};
-    if (emit_transformed_parameters__) {}
+    if (emit_transformed_parameters__) {
+      std::vector<std::vector<size_t>>
+        temp{std::vector<size_t>{static_cast<size_t>(K),
+               static_cast<size_t>(N)}};
+      dimss__.reserve(dimss__.size() + temp.size());
+      dimss__.insert(dimss__.end(), temp.begin(), temp.end());
+    }
     if (emit_generated_quantities__) {}
   }
   inline void
   constrained_param_names(std::vector<std::string>& param_names__, bool
                           emit_transformed_parameters__ = true, bool
                           emit_generated_quantities__ = true) const final {
-    for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= r_free_2dim__; ++sym1__) {
       for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
-        param_names__.emplace_back(std::string() + "r" + '.' +
+        param_names__.emplace_back(std::string() + "r_free" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
       }
     }
@@ -878,16 +1100,23 @@ public:
     }
     param_names__.emplace_back(std::string() + "tau_a");
     param_names__.emplace_back(std::string() + "tau_b");
-    if (emit_transformed_parameters__) {}
+    if (emit_transformed_parameters__) {
+      for (int sym1__ = 1; sym1__ <= N; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
+          param_names__.emplace_back(std::string() + "r" + '.' +
+            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+    }
     if (emit_generated_quantities__) {}
   }
   inline void
   unconstrained_param_names(std::vector<std::string>& param_names__, bool
                             emit_transformed_parameters__ = true, bool
                             emit_generated_quantities__ = true) const final {
-    for (int sym1__ = 1; sym1__ <= (N - 1); ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= r_free_2dim__; ++sym1__) {
       for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
-        param_names__.emplace_back(std::string() + "r" + '.' +
+        param_names__.emplace_back(std::string() + "r_free" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
       }
     }
@@ -913,14 +1142,21 @@ public:
     }
     param_names__.emplace_back(std::string() + "tau_a");
     param_names__.emplace_back(std::string() + "tau_b");
-    if (emit_transformed_parameters__) {}
+    if (emit_transformed_parameters__) {
+      for (int sym1__ = 1; sym1__ <= (N - 1); ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= K; ++sym2__) {
+          param_names__.emplace_back(std::string() + "r" + '.' +
+            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+    }
     if (emit_generated_quantities__) {}
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"r\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(K) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "}},\"block\":\"parameters\"},{\"name\":\"background\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(N) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "}},\"block\":\"parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(M) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "}},\"block\":\"parameters\"},{\"name\":\"delta_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "},\"block\":\"parameters\"},{\"name\":\"background_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"parameters\"},{\"name\":\"tau_a\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"tau_b\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"}]");
+    return std::string("[{\"name\":\"r_free\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(K) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(r_free_2dim__) + "}},\"block\":\"parameters\"},{\"name\":\"background\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(N) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "}},\"block\":\"parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(M) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "}},\"block\":\"parameters\"},{\"name\":\"delta_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "},\"block\":\"parameters\"},{\"name\":\"background_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"parameters\"},{\"name\":\"tau_a\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"tau_b\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"r\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(K) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "}},\"block\":\"transformed_parameters\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"r\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(K) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string((N -1)) + "}},\"block\":\"parameters\"},{\"name\":\"background\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(N) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "}},\"block\":\"parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(M) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "}},\"block\":\"parameters\"},{\"name\":\"delta_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "},\"block\":\"parameters\"},{\"name\":\"background_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"parameters\"},{\"name\":\"tau_a\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"tau_b\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"}]");
+    return std::string("[{\"name\":\"r_free\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(K) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(r_free_2dim__) + "}},\"block\":\"parameters\"},{\"name\":\"background\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(N) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "}},\"block\":\"parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(M) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "}},\"block\":\"parameters\"},{\"name\":\"delta_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(M) + "},\"block\":\"parameters\"},{\"name\":\"background_mean\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"parameters\"},{\"name\":\"tau_a\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"tau_b\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"r\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(K) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string((N -1)) + "}},\"block\":\"transformed_parameters\"}]");
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void
@@ -929,8 +1165,9 @@ public:
               emit_transformed_parameters = true, const bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = (K * N) + (N * M) + (M * N) + M + N + 1 + 1;
-    const size_t num_transformed = emit_transformed_parameters * (0U);
+    const size_t num_params__ = (K * r_free_2dim__) + (N * M) + (M * N) + M +
+      N + 1 + 1;
+    const size_t num_transformed = emit_transformed_parameters * ((K * N));
     const size_t num_gen_quantities = emit_generated_quantities * (0U);
     const size_t num_to_write = num_params__ + num_transformed +
       num_gen_quantities;
@@ -946,8 +1183,9 @@ public:
               emit_transformed_parameters = true, bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = (K * N) + (N * M) + (M * N) + M + N + 1 + 1;
-    const size_t num_transformed = emit_transformed_parameters * (0U);
+    const size_t num_params__ = (K * r_free_2dim__) + (N * M) + (M * N) + M +
+      N + 1 + 1;
+    const size_t num_transformed = emit_transformed_parameters * ((K * N));
     const size_t num_gen_quantities = emit_generated_quantities * (0U);
     const size_t num_to_write = num_params__ + num_transformed +
       num_gen_quantities;

@@ -31,3 +31,4 @@ Numbering is sequential, zero-padded to four digits.
 | [0008](0008-drop-plyr-and-reshape2.md) | Drop plyr and reshape2 from Imports | Accepted | 2026-11-08 |
 | [0009](0009-raise-scrapper-floor.md) | Raise the scrapper floor to 1.5 | Accepted | 2026-11-10 |
 | [0010](0010-declare-base-imports.md) | Declare stats, grid and utils in Imports | Accepted | 2026-11-10 |
+| [0011](0011-decontpro-stick-breaking-simplex.md) | Write decontPro's simplex transform into the Stan model | Accepted | 2026-12-03 |
