@@ -1,25 +1,13 @@
 # decontX 1.13.1
 
 * The development version for Bioconductor 3.25. Bioconductor 3.24
-branched from decontX 1.11.34, so the changes listed under 1.11.35 to
-1.11.43 below are not in decontX 1.12.0. They reach a release with
-Bioconductor 3.25, as decontX 1.14.0. The `decontPro()` fix of 1.11.43
-is also in 1.12.1 (#155).
-
-# decontX 1.12.1
-
-* `decontPro()` results return to those of decontX 1.10.0, up to
-rounding. decontX 1.12.0 is built with the new Stan (StanHeaders 2.39)
-and could attribute most counts to the model's background (#153). This
-is the fix listed under 1.11.43, made on the release branch
-(ADR-0011).
-
-# decontX 1.12.0
-
-* The Bioconductor 3.24 release. Its code is that of decontX 1.11.34.
-
-# decontX 1.11.43
-
+branched from decontX 1.11.34, so decontX 1.12.0 has none of the
+changes below, which were made as 1.11.35 to 1.11.43; they reach a
+release with Bioconductor 3.25. decontX 1.12.1 adds to 1.12.0 only the
+`decontPro()` fix for Stan 2.37 (#153), and gives the `decontPro()`
+results of decontX 1.10.0. This version has the same fix, but its fits
+start from fixed values (#148), so its `decontPro()` numbers differ
+from those of 1.12.1 (#155).
 * `decontPro()` results change for every fit, most on large ADT panels.
 Stan 2.37 changed how it represents a simplex, the type of the model's
 native ADT profiles, and decontPro's variational fit depends on that
@@ -32,9 +20,6 @@ transforms a simplex, and on that panel removes 15% again. The numbers
 don't match 1.10.0 exactly, because the fixed starting values of
 1.11.41 replaced a random start. The arguments and outputs are
 unchanged (ADR-0011).
-
-# decontX 1.11.42
-
 * `decontPro()` now also returns the share of each droplet's counts, and
 of each ADT's counts over all droplets, that it calls native, ambient
 and background: `droplet_fractions` and `adt_fractions`, matrices with
@@ -42,9 +27,6 @@ the columns `native`, `ambient` and `background`, whose rows add up to
 1 (an ADT with no counts gets NaN). The `ambient` column of
 `droplet_fractions` is the counterpart of decontX's contamination. The
 other elements of the result are unchanged (#149).
-
-# decontX 1.11.41
-
 * `decontPro()` results no longer depend on the names of the cell-type
 labels or on the order of a factor's levels. Renaming a label could
 change which random start Stan gave each cell type, and with coarse
@@ -55,9 +37,6 @@ each cell type at the same uniform profile. Results change for every
 user; decontX 1.11.40 or earlier gives the old numbers. The rows of
 `r_est` still follow the sorted labels, or the factor's levels with
 unused levels dropped (#148).
-
-# decontX 1.11.40
-
 * Two articles on the package website run the methods on larger, real
 data: "Using empty droplets as the background with DecontX", on
 single-nucleus lung data, where giving decontX the empty droplets
@@ -65,16 +44,10 @@ changes the results, and "Using empty droplets as the background with
 DecontPro", on 10x PBMC data, which labels the cells from their ADTs and
 shows what happens when the labels are too coarse. The vignettes link
 to them (#141).
-
-# decontX 1.11.39
-
 * New overview figures: on the README and the website's home page, what
 contamination does to one cell and to a UMAP, and how decontX removes it;
 in the "Getting started" vignette, where the contamination comes from and
 what DecontX and DecontPro estimate.
-
-# decontX 1.11.38
-
 * A new "Getting started" vignette, `vignette("decontX", package =
 "decontX")`, gives a short overview of DecontX and DecontPro, when to use
 each, and a quick example on simulated data. The DecontX workflow vignette
@@ -84,9 +57,6 @@ its workflow is unchanged (#84).
 for the current Bioconductor release, and
 <https://campbio.github.io/decontX/dev/> for the development version. Its
 address is in DESCRIPTION and the README (#84).
-
-# decontX 1.11.37
-
 * `decontX()` on a SingleCellExperiment with several batches now names the
 columns of each `decontX_<batch>_UMAP` `DecontX_UMAP_1` and
 `DecontX_UMAP_2`, as in a single-batch run's `decontX_UMAP`. They were
@@ -104,9 +74,6 @@ names that differ. They paired the two matrices by position, so they gave
 a wrong plot with no error (#125).
 * The README installs the development version from the `devel` branch.
 `install_github("campbio/decontX")` installs the current release (#137).
-
-# decontX 1.11.36
-
 * `decontX()` now matches the barcodes of `background` to the cells within
 each batch when `batch` and `bgBatch` are given. Before, a barcode that was
 a cell in one batch also removed the empty droplet with the same barcode in
@@ -123,9 +90,6 @@ cells used to stay in the ambient profile without a word (#134).
 * `decontPro()` help and vignette say that `background` barcodes are matched
 across all droplets, so with several samples they must be unique across
 samples (#134).
-
-# decontX 1.11.35
-
 * `decontPro()` now removes the called cells from `background`, as
 `decontX()` does: droplets whose barcodes (column names) are also in
 `filtered_counts` are dropped, so the raw matrix can be given as it is.

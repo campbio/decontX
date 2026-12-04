@@ -46,20 +46,31 @@ git remote add bioc git@git.bioconductor.org:packages/decontX
    both GitHub and `bioc/devel`. Bioconductor cuts the release branch
    from `bioc/devel`, not from GitHub: anything not pushed there by the
    freeze misses the release (decontX 1.12.0 was cut from 1.11.34
-   while GitHub `devel` was at 1.11.39, #155).
+   while GitHub `devel` was at 1.11.39, #155). Before the freeze,
+   `git fetch bioc && git show bioc/devel:DESCRIPTION | grep Version`
+   should give the version on GitHub `devel`.
 
 ## At release
 
 - Bioconductor creates the new `RELEASE_X_Y` branch. Add/track it:
   `git fetch bioc && git checkout -b RELEASE_X_Y bioc/RELEASE_X_Y`
 - Bioconductor also bumps `bioc/devel` to the next odd y (for example
-  1.13.0). Merge `bioc/devel` into `devel` on a branch, keep its
-  version, then set z to 1 (1.13.1) with a NEWS section that says which
-  version the release was cut from. Push `devel` to GitHub and to
-  `bioc/devel`. Until then `bioc/devel` and GitHub `devel` diverge.
+  1.13.0). Merge `bioc/devel` into a branch from `devel`, keep its
+  version, then set z to 1 (1.13.1) and open a PR to `devel`; once it
+  is merged, push `devel` to `bioc/devel`. Until then `bioc/devel` and
+  GitHub `devel` diverge.
+- In that PR, NEWS opens with the new version (1.13.1) and says which
+  version the release was cut from. Any sections for devel versions
+  after the cut (1.11.35 and up when the release was cut from 1.11.34)
+  move under it. Bioconductor's release announcement takes only the
+  NEWS entries above the previous release's x.y.0
+  (`biocViews::getPackageNEWS()`), so entries left under those
+  versions would be missing from the next announcement.
 - Local devel checks now need the new devel Bioconductor, often on
   R-devel, and their own library: the old devel library is the release
-  library from here on, and BiocCheck there warns that y should be even.
+  library from here on, and BiocCheck there warns that y should be
+  even. Point this clone's untracked `.Renviron` (`R_LIBS_USER`) at the
+  new library.
 - Only bug fixes go to the release branch afterwards (z bumps on both
   branches, cherry-picked or fixed twice — never merge devel into
   release).
