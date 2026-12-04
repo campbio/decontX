@@ -41,7 +41,12 @@ including `make site-check`.
 - `src/DecontX.cpp` (Rcpp/RcppEigen EM steps) and `src/matrixNorm.cpp`
   (`fastNormProp()`, used by `simulateContamination()`).
 - `inst/stan/shrinkage.stan`: the DecontPro Stan model. Changing it is a
-  structural change and needs an ADR first.
+  structural change and needs an ADR first. It writes out the
+  stick-breaking transform of the native profiles `r` instead of
+  declaring them a simplex parameter, because Stan 2.37 changed its built-in
+  transform and decontPro's fit depends on it (ADR-0011).
+  `dev/check-decontpro-fit.R` checks the fit on a large ADT panel; run
+  it after any change to the model or to rstan/StanHeaders.
 - `inst/stan/include/license.stan`: the GPL (>= 3) notice rstantools puts
   at the top of `src/stanExports_shrinkage.h`. Keep it: decontX's own code
   is MIT (DESCRIPTION), but the files rstantools generates and the

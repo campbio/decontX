@@ -1,3 +1,16 @@
+# decontX 1.12.1
+
+* `decontPro()` results return to those of decontX 1.10.0, up to
+rounding. Stan 2.37 changed how it represents a simplex, the type of
+the model's native ADT profiles, and decontPro's variational fit
+depends on that choice. decontX 1.12.0 is built with the new Stan
+(StanHeaders 2.39) and could attribute most counts to the model's
+background: on a simulated 184-ADT panel, 96% of the counts were
+removed, against 15% with decontX 1.10.0 (#153). The model now writes
+out the transform that Stan used up to 2.36, so the fit no longer
+depends on how Stan transforms a simplex. The arguments and outputs are
+unchanged (ADR-0011).
+
 # decontX 1.11.34
 
 * The decontPro vignette is rewritten. It uses the cord blood data's own
