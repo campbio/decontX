@@ -974,3 +974,83 @@ test_that("plotDensity and plotBoxByCluster stop for empty or unknown names", {
     regexp = "'decontaminated_counts': CD4"
   )
 })
+
+# Stan Math 5.0's centred stick-breaking transform of the free values y,
+# which decontPro's model writes out for r (ADR-0011)
+stickBreaking <- function(y) {
+  x <- numeric(length(y) + 1)
+  stick <- 1
+  for (k in seq_along(y)) {
+    x[k] <- stick * stats::plogis(y[k] - log(length(y) - k + 1))
+    stick <- stick - x[k]
+  }
+  x[length(y) + 1] <- stick
+  x
+}
+
+# Stan's own simplex transform since 2.37: the inverse isometric log-ratio
+# transform, softmax(sum_to_zero_constrain(y)), as in Stan Math 5.1
+ilrSimplex <- function(y) {
+  n <- length(y)
+  z <- numeric(n + 1)
+  sumW <- 0
+  for (i in rev(seq_len(n))) {
+    w <- y[i] / sqrt(i * (i + 1))
+    sumW <- sumW + w
+    z[i] <- z[i] + sumW
+    z[i + 1] <- z[i + 1] - w * i
+  }
+  exp(z) / sum(exp(z))
+}
+
+# The native profiles r that the fitted model gives for the free values in
+# the rows of y (one row per cell type), with the other parameters at
+# fixed values. M is the number of droplets.
+constrainR <- function(fit, y, M) {
+  N <- ncol(y) + 1
+  pars <- list(
+    r_free = y,
+    delta = matrix(1e-4, M, N),
+    background = matrix(1e-2, N, M),
+    delta_mean = rep(1e-4, M),
+    background_mean = rep(1e-2, N),
+    tau_a = 1,
+    tau_b = 1
+  )
+  rstan::constrain_pars(fit, rstan::unconstrain_pars(fit, pars))$r
+}
+
+test_that("decontPro's model maps r with stick-breaking", {
+  # Since Stan 2.37, Stan's own simplex transform is an ILR transform,
+  # which moved decontPro's fits on large ADT panels (#153)
+  p <- refProData()
+  local_mocked_bindings(
+    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output
+  )
+  fit <- quietStan(decontPro(p$counts, p$k, 1e-2, 1e-2))
+  # 4 cell types x 9 free values
+  y <- rbind(
+    seq(-1, 1, length.out = 9), seq(2, -2, length.out = 9),
+    rep(0.5, 9), rep(0, 9)
+  )
+  r <- constrainR(fit, y, M = 8)
+
+  expect_equal(r, t(apply(y, 1, stickBreaking)), tolerance = 1e-12)
+  # The values tell the two transforms apart
+  expect_false(isTRUE(all.equal(r[1:3, ], t(apply(y[1:3, ], 1, ilrSimplex)))))
+})
+
+test_that("decontPro fits 2 ADTs, one free value per profile", {
+  p <- refProData()
+  counts <- p$counts[1:2, ]
+  local_mocked_bindings(
+    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output
+  )
+  fit <- quietStan(decontPro(counts, p$k, 1e-2, 1e-2))
+  y <- matrix(c(-1, 0, 0.5, 2), ncol = 1)
+
+  expect_equal(
+    constrainR(fit, y, M = 8), t(apply(y, 1, stickBreaking)),
+    tolerance = 1e-12
+  )
+})
