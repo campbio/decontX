@@ -1,3 +1,42 @@
+functions {
+
+  // The native profiles r use the centred stick-breaking transform that
+  // Stan used for simplex[] up to 2.36 (Stan Math 5.0), written out here
+  // with the same operations. Stan 2.37 changed its built-in transform,
+  // and decontPro's variational fit depends on it (ADR-0011, #153).
+
+  // The simplex of N values for the N - 1 free values y
+  vector stick_breaking_simplex(vector y) {
+    int Km1 = rows(y);
+    vector[Km1 + 1] x;
+    real stick_len = 1;
+    for (k in 1:Km1) {
+      real adj = y[k] - log(Km1 - k + 1);
+      x[k] = stick_len * inv_logit(adj);
+      stick_len -= x[k];
+    }
+    x[Km1 + 1] = stick_len;
+    return x;
+  }
+
+  // Log absolute Jacobian determinant of stick_breaking_simplex(y). The
+  // name must not end in _jacobian: stanc 2.37 and later allow such
+  // functions only in transformed parameters.
+  real stick_breaking_log_abs_det(vector y) {
+    int Km1 = rows(y);
+    real stick_len = 1;
+    real lj = 0;
+    for (k in 1:Km1) {
+      real adj = y[k] - log(Km1 - k + 1);
+      lj += log(stick_len) - log1p_exp(-adj) - log1p_exp(adj);
+      stick_len -= stick_len * inv_logit(adj);
+    }
+    return lj;
+  }
+
+}
+
+
 data {
 
   int N; // Num of genes
@@ -22,7 +61,7 @@ data {
 
 parameters {
 
-  array[K] simplex[N] r; // Native count rate
+  array[K] vector[N - 1] r_free; // Free values of the native count rates
 
   array[N] vector<lower = 0, upper = 0.5>[M] background;
 
@@ -37,7 +76,22 @@ parameters {
 }
 
 
+transformed parameters {
+
+  array[K] simplex[N] r; // Native count rate
+
+  for (k in 1:K) {
+    r[k] = stick_breaking_simplex(r_free[k]);
+  }
+
+}
+
+
 model {
+
+  for (k in 1:K) {
+    target += stick_breaking_log_abs_det(r_free[k]);
+  }
 
   tau_a ~ normal(0, delta_sd);
   tau_b ~ normal(0, background_sd);

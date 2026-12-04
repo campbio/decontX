@@ -634,11 +634,12 @@ test_that(".decontProInits starts every parameter at a fixed value", {
   init <- .decontProInits(N = 3L, M = 4L, K = 2L)
 
   expect_named(init, c(
-    "r", "delta", "background", "delta_mean", "background_mean",
+    "r_free", "delta", "background", "delta_mean", "background_mean",
     "tau_a", "tau_b"
   ))
-  # Uniform native profiles, cell type x ADT
-  expect_identical(init$r, matrix(1 / 3, 2, 3))
+  # Free values of the native profiles, cell type x (ADTs - 1). The model's
+  # stick-breaking maps 0 to the uniform profile (ADR-0011)
+  expect_identical(init$r_free, matrix(0, 2, 2))
   # Stan gives delta as droplets x ADTs, background as ADTs x droplets
   expect_identical(init$delta, matrix(1e-4, 4, 3))
   expect_identical(init$background, matrix(1e-2, 3, 4))
@@ -646,6 +647,60 @@ test_that(".decontProInits starts every parameter at a fixed value", {
   expect_identical(init$background_mean, rep(1e-2, 3))
   expect_identical(init$tau_a, 1)
   expect_identical(init$tau_b, 1)
+})
+
+# Stan Math 5.0's centred stick-breaking transform of the free values y,
+# which decontPro's model writes out for r (ADR-0011)
+stickBreaking <- function(y) {
+  x <- numeric(length(y) + 1)
+  stick <- 1
+  for (k in seq_along(y)) {
+    x[k] <- stick * stats::plogis(y[k] - log(length(y) - k + 1))
+    stick <- stick - x[k]
+  }
+  x[length(y) + 1] <- stick
+  x
+}
+
+# The native profiles r that the fitted model gives for the free values in
+# the rows of y, with every other unconstrained parameter at 0
+constrainR <- function(fit, y) {
+  upars <- c(as.vector(t(y)), rep(0, rstan::get_num_upars(fit) - length(y)))
+  rstan::constrain_pars(fit, upars)$r
+}
+
+test_that("decontPro's model maps r with stick-breaking", {
+  # Since Stan 2.37, Stan's own simplex transform is an ILR transform,
+  # which moved decontPro's fits on large ADT panels (#153)
+  p <- refProData()
+  local_mocked_bindings(
+    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output
+  )
+  fit <- quietStan(decontPro(p$counts, p$k, 1e-2, 1e-2))
+  # 4 cell types x 9 free values; the last row is the start, 0
+  y <- rbind(
+    seq(-1, 1, length.out = 9), seq(2, -2, length.out = 9),
+    rep(0.5, 9), rep(0, 9)
+  )
+  r <- constrainR(fit, y)
+
+  expect_equal(r, t(apply(y, 1, stickBreaking)), tolerance = 1e-12)
+  expect_equal(r[4, ], rep(0.1, 10), tolerance = 1e-12)
+})
+
+test_that("decontPro fits 2 ADTs, one free value per profile", {
+  p <- refProData()
+  counts <- p$counts[1:2, ]
+  local_mocked_bindings(
+    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output
+  )
+  fit <- quietStan(decontPro(counts, p$k, 1e-2, 1e-2))
+  y <- matrix(c(-1, 0, 0.5, 2), ncol = 1)
+
+  expect_equal(
+    constrainR(fit, y), t(apply(y, 1, stickBreaking)),
+    tolerance = 1e-12
+  )
 })
 
 test_that("decontPro fits one cell type", {
