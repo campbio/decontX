@@ -7,10 +7,11 @@ choice. Builds with the new Stan (StanHeaders 2.39, as in decontX
 1.12.0) could attribute most counts to the model's background: on a
 simulated 184-ADT panel, 96% of the counts were removed, against 15%
 with decontX 1.10.0 (#153). The model now writes out the transform
-that Stan used up to 2.36, so the fit no longer depends on the Stan
-version, and on that panel removes 15% again. The numbers don't match
-1.10.0 exactly, because the fixed starting values of 1.11.41 replaced a
-random start. The arguments and outputs are unchanged (ADR-0011).
+that Stan used up to 2.36, so the fit no longer depends on how Stan
+transforms a simplex, and on that panel removes 15% again. The numbers
+don't match 1.10.0 exactly, because the fixed starting values of
+1.11.41 replaced a random start. The arguments and outputs are
+unchanged (ADR-0011).
 
 # decontX 1.11.42
 

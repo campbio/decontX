@@ -64,26 +64,40 @@ empty <- Matrix::Matrix(
 empty <- round(empty)
 dimnames(empty) <- list(rownames(counts), paste0("empty", seq_len(50000)))
 
-# The fit, with decontPro's defaults
+# The fit, with decontPro's defaults. Stan's output is kept to read the
+# final ELBO from, and printed in full if the fit fails.
+message("Fitting decontPro; this takes 2 to 3 minutes.")
 start <- Sys.time()
 stanOutput <- utils::capture.output(
-  fit <- decontPro(counts, cellType, ambient_counts = empty)
+  fit <- tryCatch(
+    decontPro(counts, cellType, ambient_counts = empty),
+    error = function(e) e
+  )
 )
+if (inherits(fit, "error")) {
+  writeLines(stanOutput)
+  stop(fit)
+}
 seconds <- as.numeric(difftime(Sys.time(), start, units = "secs"))
 elbo <- grep("CONVERGED", stanOutput, value = TRUE)
+elbo <- if (length(elbo) > 0) {
+  trimws(utils::tail(elbo, 1))
+} else {
+  "none; Stan stopped without converging"
+}
 
 share <- function(x) 100 * sum(x) / sum(counts)
 removed <- 100 - share(fit$decontaminated_counts)
 cat(sprintf(
   paste0(
     "decontX %s, rstan %s, StanHeaders %s\n",
-    "removed %.1f%% (ambient %.1f%%, background %.1f%%; true 18.0%%) ",
+    "removed %.1f%% (ambient %.1f%%, background %.1f%%; true %.1f%%) ",
     "in %.0f s\nlast ELBO line: %s\n"
   ),
   utils::packageVersion("decontX", lib.loc = lib),
   utils::packageVersion("rstan"), utils::packageVersion("StanHeaders"),
   removed, share(fit$ambient_counts), share(fit$background_counts),
-  seconds, trimws(utils::tail(elbo, 1))
+  share(ambient + background), seconds, elbo
 ))
 if (removed < 10 || removed > 25) {
   stop(

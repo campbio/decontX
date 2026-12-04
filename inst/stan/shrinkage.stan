@@ -19,9 +19,11 @@ functions {
     return x;
   }
 
-  // Log absolute Jacobian determinant of stick_breaking_simplex(y). The
-  // name must not end in _jacobian: stanc 2.37 and later allow such
-  // functions only in transformed parameters.
+  // Log absolute Jacobian determinant of stick_breaking_simplex(y). It
+  // equals sum(log(x)) up to rounding, but is computed with Stan Math
+  // 5.0's steps so that fits match Stan 2.36's. The name must not end in
+  // _jacobian: stanc 2.37 and later allow such functions only in
+  // transformed parameters.
   real stick_breaking_log_abs_det(vector y) {
     int Km1 = rows(y);
     real stick_len = 1;
