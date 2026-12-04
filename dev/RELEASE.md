@@ -43,12 +43,23 @@ git remote add bioc git@git.bioconductor.org:packages/decontX
    after any change to rstan, StanHeaders or `inst/stan/shrinkage.stan`.
 7. Update `NEWS.md` with a section for the new release version.
 8. Bump `Version:` in DESCRIPTION (z increment) and push `devel` to
-   both GitHub and `bioc/devel`.
+   both GitHub and `bioc/devel`. Bioconductor cuts the release branch
+   from `bioc/devel`, not from GitHub: anything not pushed there by the
+   freeze misses the release (decontX 1.12.0 was cut from 1.11.34
+   while GitHub `devel` was at 1.11.39, #155).
 
 ## At release
 
 - Bioconductor creates the new `RELEASE_X_Y` branch. Add/track it:
   `git fetch bioc && git checkout -b RELEASE_X_Y bioc/RELEASE_X_Y`
+- Bioconductor also bumps `bioc/devel` to the next odd y (for example
+  1.13.0). Merge `bioc/devel` into `devel` on a branch, keep its
+  version, then set z to 1 (1.13.1) with a NEWS section that says which
+  version the release was cut from. Push `devel` to GitHub and to
+  `bioc/devel`. Until then `bioc/devel` and GitHub `devel` diverge.
+- Local devel checks now need the new devel Bioconductor, often on
+  R-devel, and their own library: the old devel library is the release
+  library from here on, and BiocCheck there warns that y should be even.
 - Only bug fixes go to the release branch afterwards (z bumps on both
   branches, cherry-picked or fixed twice — never merge devel into
   release).

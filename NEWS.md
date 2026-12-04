@@ -1,3 +1,23 @@
+# decontX 1.13.1
+
+* The development version for Bioconductor 3.25. Bioconductor 3.24
+branched from decontX 1.11.34, so the changes listed under 1.11.35 to
+1.11.43 below are not in decontX 1.12.0. They reach a release with
+Bioconductor 3.25, as decontX 1.14.0. The `decontPro()` fix of 1.11.43
+is also in 1.12.1 (#155).
+
+# decontX 1.12.1
+
+* `decontPro()` results return to those of decontX 1.10.0, up to
+rounding. decontX 1.12.0 is built with the new Stan (StanHeaders 2.39)
+and could attribute most counts to the model's background (#153). This
+is the fix listed under 1.11.43, made on the release branch
+(ADR-0011).
+
+# decontX 1.12.0
+
+* The Bioconductor 3.24 release. Its code is that of decontX 1.11.34.
+
 # decontX 1.11.43
 
 * `decontPro()` results change for every fit, most on large ADT panels.
