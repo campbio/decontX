@@ -7,11 +7,17 @@ test_that("the stored references cover every reference path", {
 })
 
 test_that("references run with R 4.6 RNG settings, restored afterwards", {
-  old <- RNGkind()
-  withr::defer(suppressWarnings(do.call(RNGkind, as.list(old))))
+  # Seed first, so that it is restored after the kinds
   withr::local_preserve_seed()
+  old <- RNGkind()
+  withr::defer(restoreRngKind(old))
   RNGkind("L'Ecuyer-CMRG")
+  if (getRversion() >= "4.7.0") {
+    do.call(RNGkind, list(binom.kind = "BTPE"))
+  }
+  set.seed(1)
   before <- RNGkind()
+  seedBefore <- .Random.seed
 
   inRef <- function() {
     localRefRng()
@@ -23,6 +29,7 @@ test_that("references run with R 4.6 RNG settings, restored afterwards", {
     expect_identical(inside[[4]], "Buggy BTPE")
   }
   expect_identical(RNGkind(), before)
+  expect_identical(.Random.seed, seedBefore)
 })
 
 for (path in names(refPaths)) {

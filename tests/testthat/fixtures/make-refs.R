@@ -6,11 +6,14 @@
 pkgload::load_all(".", quiet = TRUE)
 source(file.path("tests", "testthat", "helper-references.R"))
 
-# The references use R 4.6's RNG settings, as test-references.R does (see
-# localRefRng() in helper-references.R); R 4.7 warns about the old rbinom()
-suppressWarnings(RNGversion("4.6.0"))
-d <- refData()
-refs <- lapply(refPaths, function(path) path(d))
+# The references use R 4.6's RNG settings, set by localRefRng() as in
+# test-references.R
+makeRefs <- function() {
+  localRefRng()
+  d <- refData()
+  lapply(refPaths, function(path) path(d))
+}
+refs <- makeRefs()
 saveRDS(refs, file.path("tests", "testthat", "fixtures", "decontx-refs.rds"),
   compress = "xz"
 )

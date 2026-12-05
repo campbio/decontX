@@ -4,21 +4,30 @@
 # refData() and returns only the parts of the result that are pinned.
 
 # The references were made with R 4.6's RNG settings. R 4.7 fixed a bug in
-# rbinom(), so simulateContamination() draws different counts there for the
+# rbinom(), so simulateContamination() can draw different counts there for the
 # same seed (Bioc 3.25). RNGversion("4.6.0") brings back the old rbinom()
 # ("Buggy BTPE"), with a warning that is expected here. withr's
 # local_rng_version() would do the same, but withr 3.0.3 doesn't restore
 # rbinom()'s kind, so it would carry over into later tests; this restores
-# all four kinds and the seed
+# every kind and the seed. The seed is restored last, because setting a
+# kind re-initializes the generator
 localRefRng <- function(.local_envir = parent.frame()) {
   withr::local_preserve_seed(.local_envir = .local_envir)
   old <- RNGkind()
-  withr::defer(
-    suppressWarnings(do.call(RNGkind, as.list(old))),
-    envir = .local_envir
-  )
+  withr::defer(restoreRngKind(old), envir = .local_envir)
   suppressWarnings(RNGversion("4.6.0"))
   invisible(old)
+}
+
+# Sets the kinds that RNGkind() returned, by name: three before R 4.7, four
+# from R 4.7 (binom.kind). Restoring a "Buggy" kind warns, which is expected
+restoreRngKind <- function(kinds) {
+  args <- as.list(kinds)
+  names(args) <- c("kind", "normal.kind", "sample.kind", "binom.kind")[
+    seq_along(args)
+  ]
+  suppressWarnings(do.call(RNGkind, args))
+  invisible(NULL)
 }
 
 # Simulated counts, the contamination counts of a second simulation used as
