@@ -3,6 +3,24 @@
 # them on two installed commits. Each path takes the shared data from
 # refData() and returns only the parts of the result that are pinned.
 
+# The references were made with R 4.6's RNG settings. R 4.7 fixed a bug in
+# rbinom(), so simulateContamination() draws different counts there for the
+# same seed (Bioc 3.25). RNGversion("4.6.0") brings back the old rbinom()
+# ("Buggy BTPE"), with a warning that is expected here. withr's
+# local_rng_version() would do the same, but withr 3.0.3 doesn't restore
+# rbinom()'s kind, so it would carry over into later tests; this restores
+# all four kinds and the seed
+localRefRng <- function(.local_envir = parent.frame()) {
+  withr::local_preserve_seed(.local_envir = .local_envir)
+  old <- RNGkind()
+  withr::defer(
+    suppressWarnings(do.call(RNGkind, as.list(old))),
+    envir = .local_envir
+  )
+  suppressWarnings(RNGversion("4.6.0"))
+  invisible(old)
+}
+
 # Simulated counts, the contamination counts of a second simulation used as
 # the background, and the batch labels shared by every path. Like empty
 # droplets, the background holds only ambient counts, far fewer than a cell
