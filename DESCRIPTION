@@ -17,7 +17,7 @@ Description: This package contains implementation of DecontX (Yang et al. 2020)
     is a Bayesian method that estimates the level of contamination from ambient 
     and background sources in CITE-seq ADT dataset and decontaminate the dataset. 
 License: MIT + file LICENSE
-URL: https://github.com/campbio/decontX
+URL: https://campbio.github.io/decontX/, https://github.com/campbio/decontX
 BugReports: https://github.com/campbio/decontX/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
