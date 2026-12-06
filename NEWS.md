@@ -1,3 +1,14 @@
+# decontX 1.13.2
+
+* `simulateContamination()` can draw different counts for the same
+`seed` under R 4.7 (Bioconductor 3.25) than under earlier R versions,
+because R 4.7 fixed a bug in `rbinom()`. Calling `RNGversion("4.6.0")`
+first brings back the old `rbinom()`, with a warning, for the rest of
+the session. That usually gives the old counts, but not always: R 4.7
+also changed the arithmetic in `rmultinom()`. decontX's code is
+unchanged. Its stored test references now run with R 4.6's RNG
+settings, so that they can pass on R 4.7 (#155).
+
 # decontX 1.13.1
 
 * The development version for Bioconductor 3.25. Bioconductor 3.24

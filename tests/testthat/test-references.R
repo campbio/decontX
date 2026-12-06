@@ -6,8 +6,35 @@ test_that("the stored references cover every reference path", {
   expect_setequal(names(refs), names(refPaths))
 })
 
+test_that("references run with R 4.6 RNG settings, restored afterwards", {
+  # Seed first, so that it is restored after the kinds
+  withr::local_preserve_seed()
+  old <- RNGkind()
+  withr::defer(restoreRngKind(old))
+  RNGkind("L'Ecuyer-CMRG")
+  if (getRversion() >= "4.7.0") {
+    do.call(RNGkind, list(binom.kind = "BTPE"))
+  }
+  set.seed(1)
+  before <- RNGkind()
+  seedBefore <- .Random.seed
+
+  inRef <- function() {
+    localRefRng()
+    RNGkind()
+  }
+  inside <- inRef()
+  expect_identical(inside[1:3], c("Mersenne-Twister", "Inversion", "Rejection"))
+  if (getRversion() >= "4.7.0") {
+    expect_identical(inside[[4]], "Buggy BTPE")
+  }
+  expect_identical(RNGkind(), before)
+  expect_identical(.Random.seed, seedBefore)
+})
+
 for (path in names(refPaths)) {
   test_that(paste("results match the stored reference:", path), {
+    localRefRng()
     refs <- readRDS(test_path("fixtures", "decontx-refs.rds"))
     ref <- refs[[path]]
     res <- refPaths[[path]](refData())
