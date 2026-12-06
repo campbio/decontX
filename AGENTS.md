@@ -22,9 +22,15 @@ data: **DecontX** (Yang et al. 2020) estimates and removes ambient RNA
 contamination in scRNA-seq without needing empty droplets, and
 **DecontPro** (Yin et al. 2024) removes ambient and background
 contamination from CITE-seq ADT (protein) counts. Distributed through
-Bioconductor since 3.18. There is no Shiny app and no pkgdown site yet
-(see `dev/ROADMAP.md`), so those parts of the standards don't apply,
-including `make site-check`.
+Bioconductor since 3.18. There is no Shiny app, so that part of the
+standards doesn't apply. The pkgdown site (ADR-0007) is configured in
+`_pkgdown.yml`. `.github/workflows/pkgdown.yaml` builds it on pushes to
+`devel` (published at https://campbio.github.io/decontX/dev/) and to the
+current `RELEASE_*` branch (published at the root). The standards' site
+rules apply, including `make site-check` before PRs that touch the site.
+CI doesn't run on PRs to `RELEASE_*`, so on this branch that check is
+the only one before the deploy. The Articles menu in `_pkgdown.yml` is
+written out by hand: update it when a vignette is added or retitled.
 
 ## Layout
 
