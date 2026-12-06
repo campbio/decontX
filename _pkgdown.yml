@@ -1,0 +1,60 @@
+url: https://campbio.github.io/decontX/
+
+# The release site for this branch (ADR-0007), trimmed from the devel
+# _pkgdown.yml to what this release has: its two vignettes and no articles.
+# The release or development mode comes from the branch being built, set
+# by the deploy workflow with PKGDOWN_DEV_MODE, so there is no
+# `development:` field here.
+
+template:
+  bootstrap: 5
+
+# pkgdown takes decontX.Rmd, the vignette named after the package, as the
+# "Get started" page and leaves it out of the generated Articles menu. Here
+# it is the RNA workflow, so the menu is written out to keep it, with the
+# same headings as on devel.
+navbar:
+  structure:
+    left: [reference, articles, news]
+    right: [search, github]
+  components:
+    articles:
+      text: Articles
+      menu:
+      - text: decontX (RNA)
+      - text: Decontamination of ambient RNA in single-cell genomic data with DecontX
+        href: articles/decontX.html
+      - text: decontPro (Protein)
+      - text: Decontamination of single cell protein expression data with DecontPro
+        href: articles/decontPro.html
+
+reference:
+- title: Decontaminate RNA (DecontX)
+  contents:
+  - decontX
+  - decontXcounts
+  - simulateContamination
+- title: Plot DecontX results
+  contents:
+  - plotDecontXContamination
+  - plotDecontXMarkerExpression
+  - plotDecontXMarkerPercentage
+- title: Decontaminate protein (DecontPro)
+  contents:
+  - decontPro
+  - plotDensity
+  - plotBoxByCluster
+- title: Utilities
+  contents:
+  - retrieveFeatureIndex
+- title: Package
+  contents:
+  - decontX-package
+
+articles:
+- title: decontX (RNA)
+  contents:
+  - decontX
+- title: decontPro (Protein)
+  contents:
+  - decontPro
