@@ -18,13 +18,15 @@ You can install the package through
 \
 `BiocManager``::`[`install`](https://bioconductor.github.io/BiocManager/reference/install.html)`(``"decontX"``)`
 
-Alternatively, install the development version through
-[GitHub](https://github.com/campbio/decontX) using the `devtools`
-package:
+Alternatively, install the development version from the `devel` branch
+on [GitHub](https://github.com/campbio/decontX) using the `devtools`
+package. Without `ref = "devel"`,
+[`install_github()`](https://devtools.r-lib.org/reference/install-deprecated.html)
+installs the current release instead:
 
 \
 `# install.packages("devtools")`\
-`devtools``::`[`install_github`](https://devtools.r-lib.org/reference/install-deprecated.html)`(``"campbio/decontX"``)`
+`devtools``::`[`install_github`](https://devtools.r-lib.org/reference/install-deprecated.html)`(``"campbio/decontX"``, ref ``=`` ``"devel"``)`
 
 ## Usage
 
@@ -59,7 +61,7 @@ To build the vignettes when installing from GitHub, add the flag
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`devtools`](https://devtools.r-lib.org/)`)`\
-[`install_github`](https://devtools.r-lib.org/reference/install-deprecated.html)`(``"campbio/decontX"``, build_vignettes ``=`` ``TRUE``)`
+[`install_github`](https://devtools.r-lib.org/reference/install-deprecated.html)`(``"campbio/decontX"``, ref ``=`` ``"devel"``, build_vignettes ``=`` ``TRUE``)`
 
 Then vignettes can be accessed through:
 

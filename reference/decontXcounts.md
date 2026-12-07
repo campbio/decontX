@@ -59,13 +59,13 @@ sce <- decontX(sce, z = sim$z, embedding = FALSE)
 #> --------------------------------------------------
 #> Starting DecontX
 #> --------------------------------------------------
-#> Sun Dec  6 19:49:16 2026 .. Analyzing all cells
-#> Sun Dec  6 19:49:16 2026 .... Converting to sparse matrix
-#> Sun Dec  6 19:49:16 2026 .... Estimating contamination
-#> Sun Dec  6 19:49:16 2026 ...... Completed iteration: 9 | converge: 0.0009154
-#> Sun Dec  6 19:49:16 2026 .. Calculating final decontaminated matrix
+#> Mon Dec  7 13:05:28 2026 .. Analyzing all cells
+#> Mon Dec  7 13:05:28 2026 .... Converting to sparse matrix
+#> Mon Dec  7 13:05:28 2026 .... Estimating contamination
+#> Mon Dec  7 13:05:28 2026 ...... Completed iteration: 9 | converge: 0.0009154
+#> Mon Dec  7 13:05:28 2026 .. Calculating final decontaminated matrix
 #> --------------------------------------------------
-#> Completed DecontX. Total time: 0.005940914 secs
+#> Completed DecontX. Total time: 0.004778624 secs
 #> --------------------------------------------------
 
 # Get the decontaminated counts
