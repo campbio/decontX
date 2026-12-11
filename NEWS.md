@@ -1,10 +1,11 @@
 # decontX 1.13.3
 
 * No change to decontX's code or results. The test references now have a
-separate set for R 4.7 and later. Even with `RNGversion("4.6.0")`, the
-default `simulateContamination()` call draws different contamination
-counts under R 4.7, because of its `rmultinom()` change, so the 1.13.2
-references still failed on Bioconductor 3.25 (#155).
+second copy, for R 4.7 and later, of the default `simulateContamination()`
+call. Even with `RNGversion("4.6.0")`, that call draws different
+contamination counts under R 4.7, because R 4.7 also changed
+`rmultinom()`, so the 1.13.2 references still failed on Bioconductor 3.25
+(#155).
 
 # decontX 1.13.2
 

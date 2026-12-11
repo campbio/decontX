@@ -1,9 +1,9 @@
 # Reference paths pinned by test-references.R. fixtures/make-refs.R stores
-# their output in fixtures/decontx-refs.rds (R 4.6 and earlier) or
-# fixtures/decontx-refs-r4.7.rds (R 4.7 and later; see refFile()), and
-# dev/compare-commits.R runs them on two installed commits. Each path takes
-# the shared data from refData() and returns only the parts of the result
-# that are pinned.
+# their output in fixtures/decontx-refs.rds, with a second copy of the few
+# paths that differ on R 4.7 in fixtures/decontx-refs-r4.7.rds (see
+# loadRefs()), and dev/compare-commits.R runs them on two installed commits.
+# Each path takes the shared data from refData() and returns only the parts
+# of the result that are pinned.
 
 # The references were made with R 4.6's RNG settings. R 4.7 fixed a bug in
 # rbinom(), so simulateContamination() can draw different counts there for the
@@ -21,18 +21,26 @@ localRefRng <- function(.local_envir = parent.frame()) {
   invisible(old)
 }
 
-# The file of stored references for an R version. R 4.7 also changed
-# rmultinom(), which RNGversion() doesn't undo, so simulateContamination()
-# can still draw different counts there: the default simulation's
-# contamination counts differ (Bioc 3.25). R 4.7 and later have their own
-# references, made on R 4.7 with the same RNG settings. A change that alters
-# results on purpose regenerates both files, running make-refs.R on each R
-refFile <- function(rVersion = getRversion()) {
+# The stored references. R 4.7 also changed rmultinom() (PR#18693), which
+# RNGversion() doesn't undo, so the default simulation splits each cell's
+# contamination counts differently across genes there (Bioc 3.25). The paths
+# in r47RefPaths therefore have a second reference, made on R 4.7 with the
+# same RNG settings, in the "r47" file; every other path has one reference
+# for all R versions. If another path starts to differ on R 4.7, add it to
+# r47RefPaths and rerun make-refs.R on R 4.7
+refFiles <- c(main = "decontx-refs.rds", r47 = "decontx-refs-r4.7.rds")
+r47RefPaths <- "simulateDefault"
+
+# The references for an R version: the main file, with the r47RefPaths
+# entries taken from the r47 file on R 4.7 and later
+loadRefs <- function(rVersion = getRversion(), dir = test_path("fixtures")) {
+  refs <- readRDS(file.path(dir, refFiles[["main"]]))
   if (numeric_version(rVersion) >= "4.7.0") {
-    "decontx-refs-r4.7.rds"
-  } else {
-    "decontx-refs.rds"
+    refs[r47RefPaths] <- readRDS(file.path(dir, refFiles[["r47"]]))[
+      r47RefPaths
+    ]
   }
+  refs
 }
 
 # Sets the kinds that RNGkind() returned, by name: three before R 4.7, four
