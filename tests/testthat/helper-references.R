@@ -1,7 +1,9 @@
 # Reference paths pinned by test-references.R. fixtures/make-refs.R stores
-# their output in fixtures/decontx-refs.rds, and dev/compare-commits.R runs
-# them on two installed commits. Each path takes the shared data from
-# refData() and returns only the parts of the result that are pinned.
+# their output in fixtures/decontx-refs.rds (R 4.6 and earlier) or
+# fixtures/decontx-refs-r4.7.rds (R 4.7 and later; see refFile()), and
+# dev/compare-commits.R runs them on two installed commits. Each path takes
+# the shared data from refData() and returns only the parts of the result
+# that are pinned.
 
 # The references were made with R 4.6's RNG settings. R 4.7 fixed a bug in
 # rbinom(), so simulateContamination() can draw different counts there for the
@@ -17,6 +19,20 @@ localRefRng <- function(.local_envir = parent.frame()) {
   withr::defer(restoreRngKind(old), envir = .local_envir)
   suppressWarnings(RNGversion("4.6.0"))
   invisible(old)
+}
+
+# The file of stored references for an R version. R 4.7 also changed
+# rmultinom(), which RNGversion() doesn't undo, so simulateContamination()
+# can still draw different counts there: the default simulation's
+# contamination counts differ (Bioc 3.25). R 4.7 and later have their own
+# references, made on R 4.7 with the same RNG settings. A change that alters
+# results on purpose regenerates both files, running make-refs.R on each R
+refFile <- function(rVersion = getRversion()) {
+  if (numeric_version(rVersion) >= "4.7.0") {
+    "decontx-refs-r4.7.rds"
+  } else {
+    "decontx-refs.rds"
+  }
 }
 
 # Sets the kinds that RNGkind() returned, by name: three before R 4.7, four
