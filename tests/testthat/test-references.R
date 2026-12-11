@@ -1,9 +1,26 @@
-# Compares today's results with the stored references in
-# fixtures/decontx-refs.rds (see helper-references.R). The tolerance allows
-# for libm differences between platforms; integer parts match exactly.
+# Compares today's results with the stored references for this R version
+# (loadRefs() in helper-references.R). The tolerance allows for libm
+# differences between platforms; integer parts match exactly.
 test_that("the stored references cover every reference path", {
-  refs <- readRDS(test_path("fixtures", "decontx-refs.rds"))
+  refs <- readRDS(test_path("fixtures", refFiles[["main"]]))
   expect_setequal(names(refs), names(refPaths))
+  r47 <- readRDS(test_path("fixtures", refFiles[["r47"]]))
+  expect_setequal(names(r47), r47RefPaths)
+  expect_true(all(r47RefPaths %in% names(refPaths)))
+})
+
+test_that("R 4.7 and later read their own references only where they differ", {
+  main <- readRDS(test_path("fixtures", refFiles[["main"]]))
+  r47 <- readRDS(test_path("fixtures", refFiles[["r47"]]))
+  expect_identical(loadRefs("4.6.1"), main)
+  expect_identical(loadRefs("4.6.99"), main)
+  expected <- main
+  expected[r47RefPaths] <- r47[r47RefPaths]
+  expect_identical(loadRefs("4.7.0"), expected)
+  expect_identical(loadRefs(numeric_version("4.8.0")), expected)
+  for (path in r47RefPaths) {
+    expect_false(identical(r47[[path]], main[[path]]))
+  }
 })
 
 test_that("references run with R 4.6 RNG settings, restored afterwards", {
@@ -35,8 +52,7 @@ test_that("references run with R 4.6 RNG settings, restored afterwards", {
 for (path in names(refPaths)) {
   test_that(paste("results match the stored reference:", path), {
     localRefRng()
-    refs <- readRDS(test_path("fixtures", "decontx-refs.rds"))
-    ref <- refs[[path]]
+    ref <- loadRefs()[[path]]
     res <- refPaths[[path]](refData())
     expect_equal(res, ref, tolerance = 1e-10)
 

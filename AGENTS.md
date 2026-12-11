@@ -103,6 +103,11 @@ upstream functions exist, so never describe it as transitional.
   SeuratObject is in Imports, so the Seurat tests don't skip.
 - `make test-one FILTER=decon` runs both `test-decon.R` and
   `test-decontPro.R` (FILTER can't anchor the pattern).
+- `test-references.R` compares results with stored references
+  (`helper-references.R`, `fixtures/make-refs.R`). The paths in
+  `r47RefPaths` have a second reference for R 4.7, because R 4.7 changed
+  `rmultinom()`. When a change alters one of those on purpose, run
+  `make-refs.R` on R 4.6 and on R-devel.
 
 ## Extra make targets
 
