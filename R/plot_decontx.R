@@ -633,8 +633,13 @@ plotDecontXMarkerExpression <- function(x, markers, groupClusters = NULL,
   # Convert to boolean matrix and sum markers in same cell type
   # The "+ 0" is to convert boolean to numeric
   counts <- counts >= threshold
-  countsByMarker <- DelayedArray::rowsum(counts + 0, geneMarkerCellTypeIndex)
-  countsByCellType <- DelayedArray::colsum((countsByMarker > 0) + 0, z)
+  # One row per cell type, so small enough to hold as an ordinary matrix
+  # whatever the realization backend, and its columns are summed by cluster
+  # with base R: DelayedArray no longer exports colsum() (Bioconductor 3.25)
+  countsByMarker <- as.matrix(
+    DelayedArray::rowsum(counts + 0, geneMarkerCellTypeIndex)
+  )
+  countsByCellType <- t(rowsum(t((countsByMarker > 0) + 0), z))
 
   # Calculate percentages within each cell cluster
   zTotals <- tabulate(z)
