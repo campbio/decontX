@@ -1,10 +1,10 @@
 # decontX 1.13.4
 
 * `plotDecontXMarkerPercentage()` works again with DelayedArray 0.41.1 and
-later (Bioconductor 3.25), which no longer export `colsum()`. It failed
-with "'colsum' is not an exported object from 'namespace:DelayedArray'",
-which also broke the vignette build and celda's checks. The percentages
-are unchanged.
+later (Bioconductor 3.25), which no longer re-export `colsum()` from
+S4Arrays. It failed with "'colsum' is not an exported object from
+'namespace:DelayedArray'", which also broke the vignette build and
+celda's checks. The percentages are unchanged.
 
 # decontX 1.13.3
 

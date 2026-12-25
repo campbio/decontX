@@ -633,9 +633,10 @@ plotDecontXMarkerExpression <- function(x, markers, groupClusters = NULL,
   # Convert to boolean matrix and sum markers in same cell type
   # The "+ 0" is to convert boolean to numeric
   counts <- counts >= threshold
-  # One row per cell type, so small enough to hold as an ordinary matrix
-  # whatever the realization backend, and its columns are summed by cluster
-  # with base R: DelayedArray no longer exports colsum() (Bioconductor 3.25)
+  # One row per cell type and one column per cell: an ordinary matrix, as
+  # rowsum() already returns by default, even when a realization backend
+  # is set. Its columns are summed by cluster with base R, because
+  # DelayedArray no longer re-exports colsum() (Bioconductor 3.25)
   countsByMarker <- as.matrix(
     DelayedArray::rowsum(counts + 0, geneMarkerCellTypeIndex)
   )
