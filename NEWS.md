@@ -1,8 +1,9 @@
 # decontX 1.13.5
 
 * scran is no longer in Suggests. decontX hasn't used it since before its
-first Bioconductor release, including with `legacyInit = TRUE`, which
-uses scater.
+first Bioconductor release; `legacyInit = TRUE` needs only scater. scran
+isn't available on Bioconductor 3.25, which stopped the development
+website from building.
 
 # decontX 1.13.4
 
