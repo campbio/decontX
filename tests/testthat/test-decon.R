@@ -2595,6 +2595,32 @@ test_that("the marker plots' data have one row per marker and cell", {
   expect_identical(df$percent, c(50, 50, 100, 100))
 })
 
+test_that("marker percentages count each cell type once, for any matrix", {
+  # Two T-cell markers, clusters out of order. Cluster 1 (cells 2 and 4):
+  # T in 1 of 2 cells, B in 1 of 2. Cluster 2 (cells 1, 3 and 5): T in 2 of
+  # 3 (cell 5 has both T markers but counts once), B in 1 of 3
+  x <- matrix(c(
+    1, 0, 0, 5,
+    0, 2, 1, 0,
+    0, 0, 0, 4,
+    0, 0, 0, 0,
+    3, 1, 2, 0
+  ), nrow = 4, dimnames = list(c("CD3E", "CD3D", "CD19", "ACTB"), NULL))
+  markers <- list(T = c("CD3E", "CD3D"), B = "CD19")
+  z <- c(2, 1, 2, 1, 2)
+  inputs <- list(
+    matrix = x,
+    dgCMatrix = Matrix::Matrix(x, sparse = TRUE),
+    DelayedMatrix = DelayedArray::DelayedArray(x)
+  )
+  for (input in names(inputs)) {
+    df <- plotDecontXMarkerPercentage(inputs[[input]], markers, z = z)$data
+    expect_identical(df$markers, c(1L, 2L, 1L, 2L), label = input)
+    expect_identical(df$cellType, c(1L, 1L, 2L, 2L), label = input)
+    expect_identical(df$percent, c(50, 50, 67, 33), label = input)
+  }
+})
+
 test_that("the marker plots stack the assays and show a legend for several", {
   x <- matrix(c(0, 3, 5, 1, 2, 0),
     nrow = 2,
