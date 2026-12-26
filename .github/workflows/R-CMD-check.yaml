@@ -46,7 +46,7 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
-      # Heavy Suggests (TENxPBMCData, SingleCellMultiModal, scran) are only
+      # Heavy Suggests (TENxPBMCData, SingleCellMultiModal) are only
       # needed for the vignettes; match `make check` and do not fail the
       # check when a suggested package is unavailable.
       _R_CHECK_FORCE_SUGGESTS_: false

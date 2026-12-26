@@ -1,3 +1,9 @@
+# decontX 1.13.5
+
+* scran is no longer in Suggests. decontX hasn't used it since before its
+first Bioconductor release, including with `legacyInit = TRUE`, which
+uses scater.
+
 # decontX 1.13.4
 
 * `plotDecontXMarkerPercentage()` works again with DelayedArray 0.41.1 and
