@@ -1,4 +1,4 @@
-# Decontamination of single cell protein expression data with DecontPro
+# Decontamination of CITE-seq/TotalSeq data with DecontPro
 
 ## Introduction
 
@@ -162,13 +162,15 @@ The result is a list:
 `# The elements of the result`\
 [`names`](https://rdrr.io/r/base/names.html)`(``decontResult``)`\
 `#> [1] "parameters"            "decontaminated_counts" "ambient_counts"       `\
-`#> [4] "background_counts"`
+`#> [4] "background_counts"     "droplet_fractions"     "adt_fractions"`
 
 - `parameters`: the model’s estimates, described below.
 - `decontaminated_counts`: the native part, the counts that come from
   the cell’s own proteins.
 - `ambient_counts`: the ambient part.
 - `background_counts`: the background part.
+- `droplet_fractions`, `adt_fractions`: the share of each droplet’s
+  counts, and of each ADT’s counts, in each part, described below.
 
 The three count matrices have one row per ADT and one column per
 droplet, with the row and column names of the input. Each count is split
@@ -184,16 +186,48 @@ into the three parts, so they add up to the original counts:
 [`all.equal`](https://rdrr.io/r/base/all.equal.html)`(``summedParts``, ``adtCounts``)`\
 `#> [1] TRUE`
 
-The share of all counts that DecontPro called ambient or background:
+`droplet_fractions` gives the share of each droplet’s counts that
+DecontPro called native, ambient or background, with one row per droplet
+and one column per part. Each row adds up to 1. The `ambient` column is
+the counterpart of DecontX’s contamination:
 
 \
-`# Share of all counts called ambient`\
-[`sum`](https://rdrr.io/r/base/sum.html)`(``decontResult``$``ambient_counts``)`` ``/`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``adtCounts``)`\
-`#> [1] 0.08551285`\
+`# The shares of the first droplets`\
+[`head`](https://rdrr.io/r/utils/head.html)`(``decontResult``$``droplet_fractions``)`\
+`#>                     native     ambient background`\
+`#> GTCATTTTCTAAGCCA 0.9659544 0.003345616 0.03069994`\
+`#> AGAGTGGCAGACTCGC 0.9612323 0.003915191 0.03485250`\
+`#> GAACGGAGTTAGGGTG 0.9576468 0.005706722 0.03664646`\
+`#> GTTCTCGCAAACCCAT 0.9660862 0.004384864 0.02952892`\
+`#> AAGCCGCCACGCGAAA 0.9676273 0.003455423 0.02891727`\
+`#> GAACATCTCTTAGCCC 0.9634796 0.002319899 0.03420054`\
 \
-`# Share of all counts called background`\
-[`sum`](https://rdrr.io/r/base/sum.html)`(``decontResult``$``background_counts``)`` ``/`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``adtCounts``)`\
-`#> [1] 0.01165933`
+`# The spread of the ambient share across droplets`\
+[`summary`](https://rdrr.io/r/base/summary.html)`(``decontResult``$``droplet_fractions``[``, ``"ambient"``]``)`\
+`#>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. `\
+`#> 0.001061 0.003801 0.005935 0.024867 0.012012 0.914517`
+
+`adt_fractions` gives the same shares for each ADT, over all droplets.
+With the default priors, most of each ADT’s counts stay native here; the
+next section tunes the priors to remove more:
+
+\
+`# The shares of each ADT, rounded`\
+[`round`](https://rdrr.io/r/base/Round.html)`(``decontResult``$``adt_fractions``, ``2``)`\
+`#>        native ambient background`\
+`#> CD3      0.98    0.01       0.01`\
+`#> CD4      0.97    0.02       0.01`\
+`#> CD8      0.93    0.04       0.03`\
+`#> CD45RA   0.91    0.05       0.04`\
+`#> CD56     0.87    0.04       0.09`\
+`#> CD16     0.88    0.05       0.07`\
+`#> CD10     0.87    0.03       0.11`\
+`#> CD11c    0.92    0.05       0.04`\
+`#> CD14     0.95    0.03       0.02`\
+`#> CD19     0.92    0.03       0.05`\
+`#> CD34     0.86    0.03       0.11`\
+`#> CCR5     0.87    0.03       0.10`\
+`#> CCR7     0.86    0.02       0.11`
 
 `decontResult$parameters` holds:
 
@@ -277,7 +311,7 @@ move toward zero, while the high peaks stay. These results are close to
 what the default priors give on all 7,700 labelled droplets. We fitted
 those once, outside this vignette: for these 500 droplets, the counts
 decontaminated here and those from the fit on all droplets have a
-correlation of 0.99 on a log scale.
+correlation of 0.98 on a log scale.
 
 CD4 is a useful check: it has three peaks, and the middle one comes from
 monocytes, which express some CD4. Only the lowest peak should move
@@ -367,6 +401,13 @@ samples, the barcodes must be unique across samples, for example with a
 sample prefix in both matrices; otherwise a barcode that is a cell in
 one sample removes an empty droplet with the same barcode in another.
 
+The article [Using empty droplets as the background with
+DecontPro](https://campbio.github.io/decontX/dev/articles/decontPro_pbmc10k.html)
+on the package website runs DecontPro on real data: it finds the cell
+types from the ADT counts, runs DecontPro with and without the empty
+droplets, and shows what goes wrong when one label covers two cell
+types.
+
 When both matrices have row names, the ADTs are matched by name: ADTs in
 `background` that aren’t in the counts are dropped, and every ADT of the
 counts must be in `background`. Without row names, the rows must be in
@@ -409,13 +450,13 @@ expression data with DecontPro. *Nucleic Acids Research*, 52(1), e4.
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R version 4.6.1 (2026-06-24)`\
+`#> R Under development (unstable) (2026-12-23 r91149)`\
 `#> Platform: x86_64-pc-linux-gnu`\
-`#> Running under: Ubuntu 24.04.5 LTS`\
+`#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
 `#> Matrix products: default`\
 `#> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 `\
-`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0`\
+`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0`\
 `#> `\
 `#> locale:`\
 `#>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              `\
@@ -433,63 +474,63 @@ expression data with DecontPro. *Nucleic Acids Research*, 52(1), e4.
 `#> [8] base     `\
 `#> `\
 `#> other attached packages:`\
-`#>  [1] SingleCellMultiModal_1.25.3 MultiAssayExperiment_1.39.1`\
-`#>  [3] SummarizedExperiment_1.43.0 Biobase_2.73.2             `\
-`#>  [5] GenomicRanges_1.65.4        Seqinfo_1.3.2              `\
-`#>  [7] IRanges_2.47.5              S4Vectors_0.51.10          `\
-`#>  [9] BiocGenerics_0.59.13        generics_0.1.4             `\
-`#> [11] MatrixGenerics_1.25.0       matrixStats_1.5.0          `\
-`#> [13] decontX_1.11.39             BiocStyle_2.41.0           `\
+`#>  [1] SingleCellMultiModal_1.27.1 MultiAssayExperiment_1.41.2`\
+`#>  [3] SummarizedExperiment_1.45.1 Biobase_2.75.1             `\
+`#>  [5] GenomicRanges_1.67.0        Seqinfo_1.5.0              `\
+`#>  [7] IRanges_2.49.0              S4Vectors_0.53.2           `\
+`#>  [9] BiocGenerics_0.61.1         generics_0.1.4             `\
+`#> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          `\
+`#> [13] decontX_1.13.5              BiocStyle_2.43.3           `\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
-`#>   [1] DBI_1.3.0                   httr2_1.3.0                `\
+`#>   [1] DBI_1.4.0                   httr2_1.3.0                `\
 `#>   [3] gridExtra_2.3.1             inline_0.3.21              `\
 `#>   [5] rlang_1.3.0                 magrittr_2.0.5             `\
-`#>   [7] otel_0.2.0                  compiler_4.6.1             `\
-`#>   [9] RSQLite_3.53.3              loo_2.10.1                 `\
-`#>  [11] png_0.1-9                   systemfonts_1.3.2          `\
-`#>  [13] vctrs_0.7.3                 combinat_0.0-9             `\
-`#>  [15] SpatialExperiment_1.23.0    crayon_1.5.3               `\
+`#>   [7] otel_0.3.0                  compiler_4.7.0             `\
+`#>   [9] RSQLite_3.54.1              loo_2.10.1                 `\
+`#>  [11] png_0.1-9                   systemfonts_1.3.6          `\
+`#>  [13] vctrs_0.7.4                 combinat_0.0-9             `\
+`#>  [15] SpatialExperiment_1.25.0    crayon_1.5.3               `\
 `#>  [17] pkgconfig_2.0.3             fastmap_1.2.0              `\
-`#>  [19] magick_2.9.1                dbplyr_2.6.0               `\
-`#>  [21] XVector_0.53.0              labeling_0.4.3             `\
-`#>  [23] rmarkdown_2.32              ragg_1.5.2                 `\
-`#>  [25] purrr_1.2.2                 bit_4.6.0                  `\
-`#>  [27] xfun_0.62                   cachem_1.1.0               `\
-`#>  [29] jsonlite_2.0.0              blob_1.3.0                 `\
-`#>  [31] DelayedArray_0.39.8         parallel_4.6.1             `\
+`#>  [19] magick_2.9.1                dbplyr_2.6.1               `\
+`#>  [21] XVector_0.55.0              labeling_0.4.3             `\
+`#>  [23] rmarkdown_2.33              ragg_1.6.0                 `\
+`#>  [25] purrr_1.3.0                 bit_4.6.0                  `\
+`#>  [27] xfun_0.64                   cachem_1.1.0               `\
+`#>  [29] jsonlite_2.1.0              blob_1.3.0                 `\
+`#>  [31] DelayedArray_0.41.0         parallel_4.7.0             `\
 `#>  [33] R6_2.6.1                    bslib_0.12.0               `\
-`#>  [35] RColorBrewer_1.1-3          StanHeaders_2.39.1         `\
-`#>  [37] MCMCprecision_0.4.2         parallelly_1.48.0          `\
+`#>  [35] RColorBrewer_1.1-3          StanHeaders_2.39.2         `\
+`#>  [37] MCMCprecision_0.4.2         parallelly_1.50.0          `\
 `#>  [39] jquerylib_0.1.4             Rcpp_1.1.2                 `\
-`#>  [41] bookdown_0.48               rstan_2.32.7               `\
-`#>  [43] knitr_1.52                  future.apply_1.21.0        `\
-`#>  [45] BiocBaseUtils_1.15.1        Matrix_1.7-6               `\
+`#>  [41] bookdown_0.48               rstan_2.39.1               `\
+`#>  [43] knitr_1.53                  future.apply_1.21.0        `\
+`#>  [45] BiocBaseUtils_1.17.0        Matrix_1.7-8               `\
 `#>  [47] tidyselect_1.2.1            abind_1.4-8                `\
 `#>  [49] yaml_2.3.12                 codetools_0.2-20           `\
-`#>  [51] curl_8.1.0                  listenv_1.1.0              `\
+`#>  [51] curl_8.3.0                  listenv_1.2.0              `\
 `#>  [53] pkgbuild_1.4.8              lattice_0.23-1             `\
 `#>  [55] tibble_3.3.1                withr_3.0.3                `\
-`#>  [57] KEGGREST_1.53.6             S7_0.2.2                   `\
-`#>  [59] evaluate_1.0.5              future_1.80.0              `\
-`#>  [61] desc_1.4.3                  RcppParallel_6.2.1         `\
-`#>  [63] BiocFileCache_3.3.3         ExperimentHub_3.3.2        `\
-`#>  [65] Biostrings_2.81.9           filelock_1.0.3             `\
-`#>  [67] pillar_1.11.1               BiocManager_1.30.27        `\
-`#>  [69] sp_2.2-4                    BiocVersion_3.24.0         `\
-`#>  [71] ggplot2_4.0.3               rstantools_2.7.1           `\
-`#>  [73] scales_1.4.0                globals_0.20.0             `\
-`#>  [75] glue_1.8.1                  tools_4.6.1                `\
-`#>  [77] AnnotationHub_4.3.3         fs_2.1.0                   `\
-`#>  [79] dotCall64_1.2               grid_4.6.1                 `\
-`#>  [81] QuickJSR_1.11.0             AnnotationDbi_1.75.2       `\
-`#>  [83] SingleCellExperiment_1.35.2 patchwork_1.3.2            `\
+`#>  [57] KEGGREST_1.55.0             S7_1.0.1                   `\
+`#>  [59] evaluate_1.0.5              future_1.83.0              `\
+`#>  [61] desc_1.4.3                  RcppParallel_6.2.2         `\
+`#>  [63] BiocFileCache_3.5.0         ExperimentHub_3.5.0        `\
+`#>  [65] Biostrings_2.83.1           filelock_1.0.3             `\
+`#>  [67] pillar_1.11.1               BiocManager_1.30.28        `\
+`#>  [69] sp_2.2-4                    BiocVersion_3.25.1         `\
+`#>  [71] ggplot2_4.0.5               rstantools_2.7.1           `\
+`#>  [73] scales_1.4.0                globals_0.21.0             `\
+`#>  [75] glue_1.8.1                  tools_4.7.0                `\
+`#>  [77] AnnotationHub_4.5.1         fs_2.1.0                   `\
+`#>  [79] dotCall64_1.2               grid_4.7.0                 `\
+`#>  [81] QuickJSR_1.11.0             AnnotationDbi_1.77.1       `\
+`#>  [83] SingleCellExperiment_1.37.1 patchwork_1.3.2            `\
 `#>  [85] cli_3.6.6                   rappdirs_0.3.4             `\
-`#>  [87] textshaping_1.0.5           spam_2.11-4                `\
-`#>  [89] S4Arrays_1.13.3             dplyr_1.2.1                `\
-`#>  [91] gtable_0.3.6                sass_0.4.10                `\
-`#>  [93] digest_0.6.39               progressr_1.1.0            `\
-`#>  [95] SparseArray_1.13.5          rjson_0.2.23               `\
+`#>  [87] textshaping_1.1.0           spam_2.11-4                `\
+`#>  [89] S4Arrays_1.15.5             dplyr_1.2.1                `\
+`#>  [91] gtable_0.3.6                sass_0.5.0                 `\
+`#>  [93] digest_0.6.39               progressr_1.2.0            `\
+`#>  [95] SparseArray_1.15.0          rjson_0.2.23               `\
 `#>  [97] htmlwidgets_1.6.4           SeuratObject_5.4.0         `\
 `#>  [99] farver_2.1.2                memoise_2.0.1              `\
 `#> [101] htmltools_0.5.9             pkgdown_2.2.1              `\

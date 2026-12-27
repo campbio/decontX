@@ -1,4 +1,4 @@
-# Decontamination of ambient RNA in single-cell genomic data with DecontX
+# Decontamination of scRNA-seq data with DecontX
 
 ## Introduction
 
@@ -81,12 +81,7 @@ Make sure the column names are set before running decontX.
 
 \
 `# Load PBMC data`\
-[`library`](https://rdrr.io/r/base/library.html)`(``TENxPBMCData``)`
-
-    ## Warning: replacing previous import 'BiocGenerics::version' by
-    ## 'BiocManager::version' when loading 'AnnotationHub'
-
-\
+[`library`](https://rdrr.io/r/base/library.html)`(``TENxPBMCData``)`\
 `sce`` ``<-`` `[`TENxPBMCData`](https://rdrr.io/pkg/TENxPBMCData/man/TENxPBMCData.html)`(``"pbmc4k"``)`
 
 \
@@ -189,6 +184,11 @@ Without gene names, the rows must be in the same order.
 
 All of the outputs are the same as when running decontX without setting
 the `background` parameter.
+
+The article [Using empty droplets as the background with
+DecontX](https://campbio.github.io/decontX/dev/articles/decontX_background.html)
+on the package website runs decontX with and without the empty droplets
+on single-nucleus lung data, where they change the results.
 
 > Note: If the input object is just a matrix and not an SCE object, make
 > sure to save the output into a variable with a different name (e.g.
@@ -653,13 +653,13 @@ references.
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`
 
-    ## R version 4.6.1 (2026-06-24)
+    ## R Under development (unstable) (2026-12-23 r91149)
     ## Platform: x86_64-pc-linux-gnu
-    ## Running under: Ubuntu 24.04.5 LTS
+    ## Running under: Ubuntu 26.04.1 LTS
     ## 
     ## Matrix products: default
     ## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-    ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+    ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
     ## 
     ## locale:
     ##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
@@ -677,56 +677,56 @@ references.
     ## [8] base     
     ## 
     ## other attached packages:
-    ##  [1] patchwork_1.3.2             scrapper_1.7.11            
-    ##  [3] scater_1.41.3               ggplot2_4.0.3              
-    ##  [5] scuttle_1.23.2              TENxPBMCData_1.31.0        
-    ##  [7] HDF5Array_1.41.6            h5mread_1.5.7              
-    ##  [9] rhdf5_2.57.20               DelayedArray_0.39.8        
-    ## [11] SparseArray_1.13.5          S4Arrays_1.13.3            
-    ## [13] abind_1.4-8                 Matrix_1.7-6               
-    ## [15] SingleCellExperiment_1.35.2 SummarizedExperiment_1.43.0
-    ## [17] Biobase_2.73.2              GenomicRanges_1.65.4       
-    ## [19] Seqinfo_1.3.2               IRanges_2.47.5             
-    ## [21] S4Vectors_0.51.10           BiocGenerics_0.59.13       
-    ## [23] generics_0.1.4              MatrixGenerics_1.25.0      
-    ## [25] matrixStats_1.5.0           decontX_1.11.39            
-    ## [27] BiocStyle_2.41.0           
+    ##  [1] patchwork_1.3.2             scrapper_1.9.2             
+    ##  [3] scater_1.43.0               ggplot2_4.0.5              
+    ##  [5] scuttle_1.25.0              TENxPBMCData_1.33.0        
+    ##  [7] HDF5Array_1.43.2            h5mread_1.7.1              
+    ##  [9] rhdf5_2.59.6                DelayedArray_0.41.0        
+    ## [11] SparseArray_1.15.0          S4Arrays_1.15.5            
+    ## [13] abind_1.4-8                 Matrix_1.7-8               
+    ## [15] SingleCellExperiment_1.37.1 SummarizedExperiment_1.45.1
+    ## [17] Biobase_2.75.1              GenomicRanges_1.67.0       
+    ## [19] Seqinfo_1.5.0               IRanges_2.49.0             
+    ## [21] S4Vectors_0.53.2            BiocGenerics_0.61.1        
+    ## [23] generics_0.1.4              MatrixGenerics_1.27.0      
+    ## [25] matrixStats_1.6.0           decontX_1.13.5             
+    ## [27] BiocStyle_2.43.3           
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] RColorBrewer_1.1-3   jsonlite_2.0.0       magrittr_2.0.5      
-    ##   [4] ggbeeswarm_0.7.3     farver_2.1.2         rmarkdown_2.32      
-    ##   [7] fs_2.1.0             ragg_1.5.2           vctrs_0.7.3         
-    ##  [10] memoise_2.0.1        htmltools_0.5.9      BiocBaseUtils_1.15.1
-    ##  [13] AnnotationHub_4.3.3  curl_8.1.0           BiocNeighbors_2.7.3 
-    ##  [16] Rhdf5lib_2.1.1       sass_0.4.10          parallelly_1.48.0   
-    ##  [19] StanHeaders_2.39.1   bslib_0.12.0         htmlwidgets_1.6.4   
+    ##   [1] RColorBrewer_1.1-3   jsonlite_2.1.0       magrittr_2.0.5      
+    ##   [4] ggbeeswarm_0.7.3     farver_2.1.2         rmarkdown_2.33      
+    ##   [7] fs_2.1.0             ragg_1.6.0           vctrs_0.7.4         
+    ##  [10] memoise_2.0.1        htmltools_0.5.9      BiocBaseUtils_1.17.0
+    ##  [13] AnnotationHub_4.5.1  curl_8.3.0           BiocNeighbors_2.9.1 
+    ##  [16] Rhdf5lib_2.3.0       sass_0.5.0           parallelly_1.50.0   
+    ##  [19] StanHeaders_2.39.2   bslib_0.12.0         htmlwidgets_1.6.4   
     ##  [22] desc_1.4.3           httr2_1.3.0          cachem_1.1.0        
-    ##  [25] lifecycle_1.0.5      pkgconfig_2.0.3      rsvd_1.0.6          
-    ##  [28] R6_2.6.1             fastmap_1.2.0        future_1.80.0       
-    ##  [31] digest_0.6.39        AnnotationDbi_1.75.2 irlba_2.4.1         
-    ##  [34] ExperimentHub_3.3.2  textshaping_1.0.5    RSQLite_3.53.3      
-    ##  [37] beachmat_2.29.3      labeling_0.4.3       filelock_1.0.3      
-    ##  [40] progressr_1.1.0      httr_1.4.9           compiler_4.6.1      
-    ##  [43] bit64_4.8.6          withr_3.0.3          S7_0.2.2            
-    ##  [46] inline_0.3.21        BiocParallel_1.47.0  viridis_0.6.5       
-    ##  [49] DBI_1.3.0            QuickJSR_1.11.0      pkgbuild_1.4.8      
-    ##  [52] rappdirs_0.3.4       loo_2.10.1           tools_4.6.1         
-    ##  [55] vipor_0.4.7          otel_0.2.0           beeswarm_0.4.0      
+    ##  [25] lifecycle_1.0.5      pkgconfig_2.0.3      rsvd_2.0.0          
+    ##  [28] R6_2.6.1             fastmap_1.2.0        future_1.83.0       
+    ##  [31] digest_0.6.39        AnnotationDbi_1.77.1 irlba_2.4.1         
+    ##  [34] ExperimentHub_3.5.0  textshaping_1.1.0    RSQLite_3.54.1      
+    ##  [37] beachmat_2.31.2      labeling_0.4.3       filelock_1.0.3      
+    ##  [40] progressr_1.2.0      httr_1.4.9           compiler_4.7.0      
+    ##  [43] bit64_4.8.6          withr_3.0.3          S7_1.0.1            
+    ##  [46] inline_0.3.21        BiocParallel_1.49.2  viridis_0.6.5       
+    ##  [49] DBI_1.4.0            QuickJSR_1.11.0      pkgbuild_1.4.8      
+    ##  [52] rappdirs_0.3.4       loo_2.10.1           tools_4.7.0         
+    ##  [55] vipor_0.4.7          otel_0.3.0           beeswarm_0.4.0      
     ##  [58] future.apply_1.21.0  MCMCprecision_0.4.2  glue_1.8.1          
-    ##  [61] dbscan_1.2.7         rhdf5filters_1.25.5  grid_4.6.1          
-    ##  [64] gtable_0.3.6         ScaledMatrix_1.21.0  BiocSingular_1.29.3 
-    ##  [67] sp_2.2-4             XVector_0.53.0       ggrepel_0.9.8       
-    ##  [70] BiocVersion_3.24.0   pillar_1.11.1        spam_2.11-4         
-    ##  [73] dplyr_1.2.1          BiocFileCache_3.3.3  lattice_0.23-1      
-    ##  [76] bit_4.6.0            tidyselect_1.2.1     Biostrings_2.81.9   
-    ##  [79] knitr_1.52           gridExtra_2.3.1      bookdown_0.48       
-    ##  [82] xfun_0.62            rstan_2.32.7         yaml_2.3.12         
+    ##  [61] dbscan_1.3.1         rhdf5filters_1.27.0  grid_4.7.0          
+    ##  [64] gtable_0.3.6         ScaledMatrix_1.23.0  BiocSingular_1.31.0 
+    ##  [67] sp_2.2-4             XVector_0.55.0       ggrepel_0.9.8       
+    ##  [70] BiocVersion_3.25.1   pillar_1.11.1        spam_2.11-4         
+    ##  [73] dplyr_1.2.1          BiocFileCache_3.5.0  lattice_0.23-1      
+    ##  [76] bit_4.6.0            tidyselect_1.2.1     Biostrings_2.83.1   
+    ##  [79] knitr_1.53           gridExtra_2.3.1      bookdown_0.48       
+    ##  [82] xfun_0.64            rstan_2.39.1         yaml_2.3.12         
     ##  [85] evaluate_1.0.5       codetools_0.2-20     tibble_3.3.1        
-    ##  [88] BiocManager_1.30.27  cli_3.6.6            RcppParallel_6.2.1  
-    ##  [91] systemfonts_1.3.2    jquerylib_0.1.4      Rcpp_1.1.2          
-    ##  [94] globals_0.20.0       dbplyr_2.6.0         png_0.1-9           
-    ##  [97] parallel_4.6.1       rstantools_2.7.1     pkgdown_2.2.1       
-    ## [100] blob_1.3.0           dotCall64_1.2        listenv_1.1.0       
+    ##  [88] BiocManager_1.30.28  cli_3.6.6            RcppParallel_6.2.2  
+    ##  [91] systemfonts_1.3.6    jquerylib_0.1.4      Rcpp_1.1.2          
+    ##  [94] globals_0.21.0       dbplyr_2.6.1         png_0.1-9           
+    ##  [97] parallel_4.7.0       rstantools_2.7.1     pkgdown_2.2.1       
+    ## [100] blob_1.3.0           dotCall64_1.2        listenv_1.2.0       
     ## [103] viridisLite_0.4.3    scales_1.4.0         SeuratObject_5.4.0  
-    ## [106] purrr_1.2.2          crayon_1.5.3         combinat_0.0-9      
-    ## [109] rlang_1.3.0          cowplot_1.2.0        KEGGREST_1.53.6
+    ## [106] purrr_1.3.0          crayon_1.5.3         combinat_0.0-9      
+    ## [109] rlang_1.3.0          cowplot_1.2.0        KEGGREST_1.55.0

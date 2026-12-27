@@ -59,25 +59,25 @@ sce <- decontX(sce, z = sim$z, embedding = FALSE)
 #> --------------------------------------------------
 #> Starting DecontX
 #> --------------------------------------------------
-#> Mon Nov 23 16:40:15 2026 .. Analyzing all cells
-#> Mon Nov 23 16:40:15 2026 .... Converting to sparse matrix
-#> Mon Nov 23 16:40:15 2026 .... Estimating contamination
-#> Mon Nov 23 16:40:15 2026 ...... Completed iteration: 9 | converge: 0.0009154
-#> Mon Nov 23 16:40:15 2026 .. Calculating final decontaminated matrix
+#> Sun Dec 27 03:38:25 2026 .. Analyzing all cells
+#> Sun Dec 27 03:38:25 2026 .... Converting to sparse matrix
+#> Sun Dec 27 03:38:25 2026 .... Estimating contamination
+#> Sun Dec 27 03:38:25 2026 ...... Completed iteration: 9 | converge: 0.0008735
+#> Sun Dec 27 03:38:25 2026 .. Calculating final decontaminated matrix
 #> --------------------------------------------------
-#> Completed DecontX. Total time: 0.004794598 secs
+#> Completed DecontX. Total time: 0.00651598 secs
 #> --------------------------------------------------
 
 # Get the decontaminated counts
 decontaminated <- decontXcounts(sce)
 decontaminated[1:5, 1:5]
 #> 5 x 5 sparse Matrix of class "dgCMatrix"
-#>        Cell_1 Cell_2     Cell_3 Cell_4     Cell_5
-#> Gene_1      .      . 0.32539945      .  0.9963283
-#> Gene_2      .      . 0.06889239      . 23.9966630
-#> Gene_3      .      . .               .  .        
-#> Gene_4      .      . .               .  .        
-#> Gene_5      .      . 0.77355527      .  .        
+#>        Cell_1 Cell_2    Cell_3 Cell_4     Cell_5
+#> Gene_1      .      . 0.3825744      .  0.9953912
+#> Gene_2      .      . 0.1274520      . 23.9939309
+#> Gene_3      .      . .              .  .        
+#> Gene_4      .      . .              .  .        
+#> Gene_5      .      . 0.7149549      .  .        
 
 # Replace them, here with the counts rounded to whole numbers
 decontXcounts(sce) <- round(decontaminated)

@@ -409,9 +409,9 @@ library(SingleCellExperiment)
 #> The following object is masked from ‘package:MatrixGenerics’:
 #> 
 #>     rowMedians
-#> The following objects are masked from ‘package:matrixStats’:
+#> The following object is masked from ‘package:matrixStats’:
 #> 
-#>     anyMissing, rowMedians
+#>     rowMedians
 library(scater)
 #> Loading required package: scuttle
 #> Loading required package: ggplot2
@@ -420,14 +420,14 @@ sce <- decontX(sce)
 #> --------------------------------------------------
 #> Starting DecontX
 #> --------------------------------------------------
-#> Mon Nov 23 16:40:06 2026 .. Analyzing all cells
-#> Mon Nov 23 16:40:06 2026 .... Converting to sparse matrix
-#> Mon Nov 23 16:40:06 2026 .... Generating UMAP and estimating cell types
-#> Mon Nov 23 16:40:07 2026 .... Estimating contamination
-#> Mon Nov 23 16:40:07 2026 ...... Completed iteration: 9 | converge: 0.0009154
-#> Mon Nov 23 16:40:07 2026 .. Calculating final decontaminated matrix
+#> Sun Dec 27 03:38:15 2026 .. Analyzing all cells
+#> Sun Dec 27 03:38:15 2026 .... Converting to sparse matrix
+#> Sun Dec 27 03:38:15 2026 .... Generating UMAP and estimating cell types
+#> Sun Dec 27 03:38:15 2026 .... Estimating contamination
+#> Sun Dec 27 03:38:15 2026 ...... Completed iteration: 9 | converge: 0.0008735
+#> Sun Dec 27 03:38:15 2026 .. Calculating final decontaminated matrix
 #> --------------------------------------------------
-#> Completed DecontX. Total time: 0.3187194 secs
+#> Completed DecontX. Total time: 0.4140821 secs
 #> --------------------------------------------------
 
 # Plot contamination on UMAP

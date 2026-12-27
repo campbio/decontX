@@ -92,7 +92,7 @@ then lets DecontX estimate it.
 \
 `# The estimated contamination of the first cells, between 0 and 1`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``result``$``contamination``)`\
-`#> [1] 0.03487606 0.10052463 0.15500532 0.02993261 0.13786330 0.14002058`
+`#> [1] 0.03494979 0.10091896 0.15540769 0.03001242 0.13705206 0.14052132`
 
 The estimates follow the simulated contamination closely:
 
@@ -129,7 +129,12 @@ counts to checking the results:
   FAQ.
 
 The package website, <https://campbio.github.io/decontX/>, has these
-vignettes and the help pages of every function.
+vignettes and the help pages of every function, and two articles on
+larger, real data: [Using empty droplets as the background with
+DecontX](https://campbio.github.io/decontX/dev/articles/decontX_background.html),
+on single-nucleus lung data, and [Using empty droplets as the background
+with
+DecontPro](https://campbio.github.io/decontX/dev/articles/decontPro_pbmc10k.html).
 
 ## Citing decontX
 
@@ -151,13 +156,13 @@ Please cite the method you used:
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R version 4.6.1 (2026-06-24)`\
+`#> R Under development (unstable) (2026-12-23 r91149)`\
 `#> Platform: x86_64-pc-linux-gnu`\
-`#> Running under: Ubuntu 24.04.5 LTS`\
+`#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
 `#> Matrix products: default`\
 `#> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 `\
-`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0`\
+`#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0`\
 `#> `\
 `#> locale:`\
 `#>  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              `\
@@ -174,52 +179,52 @@ Please cite the method you used:
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] decontX_1.11.39  BiocStyle_2.41.0`\
+`#> [1] decontX_1.13.5   BiocStyle_2.43.3`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#>  [1] tidyselect_1.2.1            dplyr_1.2.1                `\
 `#>  [3] farver_2.1.2                loo_2.10.1                 `\
-`#>  [5] S7_0.2.2                    fastmap_1.2.0              `\
-`#>  [7] SingleCellExperiment_1.35.2 combinat_0.0-9             `\
-`#>  [9] scrapper_1.7.11             MCMCprecision_0.4.2        `\
+`#>  [5] S7_1.0.1                    fastmap_1.2.0              `\
+`#>  [7] SingleCellExperiment_1.37.1 combinat_0.0-9             `\
+`#>  [9] scrapper_1.9.2              MCMCprecision_0.4.2        `\
 `#> [11] digest_0.6.39               dotCall64_1.2              `\
-`#> [13] lifecycle_1.0.5             StanHeaders_2.39.1         `\
-`#> [15] SeuratObject_5.4.0          dbscan_1.2.7               `\
-`#> [17] magrittr_2.0.5              compiler_4.6.1             `\
-`#> [19] rlang_1.3.0                 sass_0.4.10                `\
-`#> [21] tools_4.6.1                 yaml_2.3.12                `\
-`#> [23] knitr_1.52                  S4Arrays_1.13.3            `\
+`#> [13] lifecycle_1.0.5             StanHeaders_2.39.2         `\
+`#> [15] SeuratObject_5.4.0          dbscan_1.3.1               `\
+`#> [17] magrittr_2.0.5              compiler_4.7.0             `\
+`#> [19] rlang_1.3.0                 sass_0.5.0                 `\
+`#> [21] tools_4.7.0                 yaml_2.3.12                `\
+`#> [23] knitr_1.53                  S4Arrays_1.15.5            `\
 `#> [25] htmlwidgets_1.6.4           sp_2.2-4                   `\
-`#> [27] pkgbuild_1.4.8              DelayedArray_0.39.8        `\
+`#> [27] pkgbuild_1.4.8              DelayedArray_0.41.0        `\
 `#> [29] RColorBrewer_1.1-3          abind_1.4-8                `\
-`#> [31] withr_3.0.3                 BiocGenerics_0.59.13       `\
-`#> [33] desc_1.4.3                  grid_4.6.1                 `\
-`#> [35] stats4_4.6.1                beachmat_2.29.3            `\
-`#> [37] future_1.80.0               inline_0.3.21              `\
-`#> [39] progressr_1.1.0             ggplot2_4.0.3              `\
-`#> [41] globals_0.20.0              scales_1.4.0               `\
-`#> [43] SummarizedExperiment_1.43.0 cli_3.6.6                  `\
-`#> [45] rmarkdown_2.32              ragg_1.5.2                 `\
-`#> [47] generics_0.1.4              otel_0.2.0                 `\
-`#> [49] RcppParallel_6.2.1          future.apply_1.21.0        `\
-`#> [51] cachem_1.1.0                rstan_2.32.7               `\
-`#> [53] parallel_4.6.1              XVector_0.53.0             `\
-`#> [55] BiocManager_1.30.27         matrixStats_1.5.0          `\
-`#> [57] vctrs_0.7.3                 Matrix_1.7-6               `\
-`#> [59] jsonlite_2.0.0              bookdown_0.48              `\
-`#> [61] BiocNeighbors_2.7.3         IRanges_2.47.5             `\
-`#> [63] S4Vectors_0.51.10           listenv_1.1.0              `\
-`#> [65] systemfonts_1.3.2           jquerylib_0.1.4            `\
-`#> [67] glue_1.8.1                  parallelly_1.48.0          `\
+`#> [31] withr_3.0.3                 BiocGenerics_0.61.1        `\
+`#> [33] desc_1.4.3                  grid_4.7.0                 `\
+`#> [35] stats4_4.7.0                beachmat_2.31.2            `\
+`#> [37] future_1.83.0               inline_0.3.21              `\
+`#> [39] progressr_1.2.0             ggplot2_4.0.5              `\
+`#> [41] globals_0.21.0              scales_1.4.0               `\
+`#> [43] SummarizedExperiment_1.45.1 cli_3.6.6                  `\
+`#> [45] rmarkdown_2.33              ragg_1.6.0                 `\
+`#> [47] generics_0.1.4              otel_0.3.0                 `\
+`#> [49] RcppParallel_6.2.2          future.apply_1.21.0        `\
+`#> [51] cachem_1.1.0                rstan_2.39.1               `\
+`#> [53] parallel_4.7.0              XVector_0.55.0             `\
+`#> [55] BiocManager_1.30.28         matrixStats_1.6.0          `\
+`#> [57] vctrs_0.7.4                 Matrix_1.7-8               `\
+`#> [59] jsonlite_2.1.0              bookdown_0.48              `\
+`#> [61] BiocNeighbors_2.9.1         IRanges_2.49.0             `\
+`#> [63] S4Vectors_0.53.2            listenv_1.2.0              `\
+`#> [65] systemfonts_1.3.6           jquerylib_0.1.4            `\
+`#> [67] glue_1.8.1                  parallelly_1.50.0          `\
 `#> [69] spam_2.11-4                 pkgdown_2.2.1              `\
 `#> [71] codetools_0.2-20            gtable_0.3.6               `\
-`#> [73] QuickJSR_1.11.0             GenomicRanges_1.65.4       `\
+`#> [73] QuickJSR_1.11.0             GenomicRanges_1.67.0       `\
 `#> [75] tibble_3.3.1                pillar_1.11.1              `\
-`#> [77] htmltools_0.5.9             Seqinfo_1.3.2              `\
-`#> [79] R6_2.6.1                    textshaping_1.0.5          `\
+`#> [77] htmltools_0.5.9             Seqinfo_1.5.0              `\
+`#> [79] R6_2.6.1                    textshaping_1.1.0          `\
 `#> [81] evaluate_1.0.5              lattice_0.23-1             `\
-`#> [83] Biobase_2.73.2              bslib_0.12.0               `\
+`#> [83] Biobase_2.75.1              bslib_0.12.0               `\
 `#> [85] rstantools_2.7.1            Rcpp_1.1.2                 `\
-`#> [87] SparseArray_1.13.5          gridExtra_2.3.1            `\
-`#> [89] xfun_0.62                   fs_2.1.0                   `\
-`#> [91] MatrixGenerics_1.25.0       pkgconfig_2.0.3`
+`#> [87] SparseArray_1.15.0          gridExtra_2.3.1            `\
+`#> [89] xfun_0.64                   fs_2.1.0                   `\
+`#> [91] MatrixGenerics_1.27.0       pkgconfig_2.0.3`

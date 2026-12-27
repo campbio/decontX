@@ -1,14 +1,110 @@
 # Changelog
 
-## decontX 1.11.39
+## decontX 1.13.5
 
+- scran is no longer in Suggests. decontX hasn’t used it since before
+  its first Bioconductor release; `legacyInit = TRUE` needs only scater.
+  scran isn’t available on Bioconductor 3.25, which stopped the
+  development website from building.
+
+## decontX 1.13.4
+
+- [`plotDecontXMarkerPercentage()`](https://campbio.github.io/decontX/dev/reference/plotDecontXMarkerPercentage.md)
+  works again with DelayedArray 0.41.1 and later (Bioconductor 3.25),
+  which no longer re-export `colsum()` from S4Arrays. It failed with
+  “‘colsum’ is not an exported object from ‘namespace:DelayedArray’”,
+  which also broke the vignette build and celda’s checks. The
+  percentages are unchanged.
+
+## decontX 1.13.3
+
+- No change to decontX’s code or results. The test references now have a
+  second copy, for R 4.7 and later, of the default
+  [`simulateContamination()`](https://campbio.github.io/decontX/dev/reference/simulateContamination.md)
+  call. Even with `RNGversion("4.6.0")`, that call draws different
+  contamination counts under R 4.7, because R 4.7 also changed
+  [`rmultinom()`](https://rdrr.io/r/stats/Multinom.html), so the 1.13.2
+  references still failed on Bioconductor 3.25
+  ([\#155](https://github.com/campbio/decontX/issues/155)).
+
+## decontX 1.13.2
+
+- [`simulateContamination()`](https://campbio.github.io/decontX/dev/reference/simulateContamination.md)
+  can draw different counts for the same `seed` under R 4.7
+  (Bioconductor 3.25) than under earlier R versions, because R 4.7 fixed
+  a bug in [`rbinom()`](https://rdrr.io/r/stats/Binomial.html). Calling
+  `RNGversion("4.6.0")` first brings back the old
+  [`rbinom()`](https://rdrr.io/r/stats/Binomial.html), with a warning,
+  for the rest of the session. That usually gives the old counts, but
+  not always: R 4.7 also changed the arithmetic in
+  [`rmultinom()`](https://rdrr.io/r/stats/Multinom.html). decontX’s code
+  is unchanged. Its stored test references now run with R 4.6’s RNG
+  settings, so that they can pass on R 4.7
+  ([\#155](https://github.com/campbio/decontX/issues/155)).
+
+## decontX 1.13.1
+
+- The development version for Bioconductor 3.25. Bioconductor 3.24
+  branched from decontX 1.11.34, so decontX 1.12.0 has none of the
+  changes below, which were made as 1.11.35 to 1.11.43; they reach a
+  release with Bioconductor 3.25. decontX 1.12.1 adds to 1.12.0 only the
+  [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
+  fix for Stan 2.37
+  ([\#153](https://github.com/campbio/decontX/issues/153)), and gives
+  the
+  [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
+  results of decontX 1.10.0. This version has the same fix, but its fits
+  start from fixed values
+  ([\#148](https://github.com/campbio/decontX/issues/148)), so its
+  [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
+  numbers differ from those of 1.12.1
+  ([\#155](https://github.com/campbio/decontX/issues/155)).
+- [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
+  results change for every fit, most on large ADT panels. Stan 2.37
+  changed how it represents a simplex, the type of the model’s native
+  ADT profiles, and decontPro’s variational fit depends on that choice.
+  Builds with the new Stan (StanHeaders 2.39, as in decontX 1.12.0)
+  could attribute most counts to the model’s background: on a simulated
+  184-ADT panel, 96% of the counts were removed, against 15% with
+  decontX 1.10.0
+  ([\#153](https://github.com/campbio/decontX/issues/153)). The model
+  now writes out the transform that Stan used up to 2.36, so the fit no
+  longer depends on how Stan transforms a simplex, and on that panel
+  removes 15% again. The numbers don’t match 1.10.0 exactly, because the
+  fixed starting values of 1.11.41 replaced a random start. The
+  arguments and outputs are unchanged (ADR-0011).
+- [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
+  now also returns the share of each droplet’s counts, and of each ADT’s
+  counts over all droplets, that it calls native, ambient and
+  background: `droplet_fractions` and `adt_fractions`, matrices with the
+  columns `native`, `ambient` and `background`, whose rows add up to 1
+  (an ADT with no counts gets NaN). The `ambient` column of
+  `droplet_fractions` is the counterpart of decontX’s contamination. The
+  other elements of the result are unchanged
+  ([\#149](https://github.com/campbio/decontX/issues/149)).
+- [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
+  results no longer depend on the names of the cell-type labels or on
+  the order of a factor’s levels. Renaming a label could change which
+  random start Stan gave each cell type, and with coarse labels the fit
+  could then remove a different marker. Stan now numbers the cell types
+  in the order they first appear in the droplets, and every parameter of
+  the model starts at a fixed value, the native profile of each cell
+  type at the same uniform profile. Results change for every user;
+  decontX 1.11.40 or earlier gives the old numbers. The rows of `r_est`
+  still follow the sorted labels, or the factor’s levels with unused
+  levels dropped
+  ([\#148](https://github.com/campbio/decontX/issues/148)).
+- Two articles on the package website run the methods on larger, real
+  data: “Using empty droplets as the background with DecontX”, on
+  single-nucleus lung data, where giving decontX the empty droplets
+  changes the results, and “Using empty droplets as the background with
+  DecontPro”, on 10x PBMC data, which labels the cells from their ADTs
+  and shows what happens when the labels are too coarse. The vignettes
+  link to them ([\#141](https://github.com/campbio/decontX/issues/141)).
 - New overview figures: on the README and the website’s home page, what
   contamination does to one cell and to a UMAP, and how decontX removes
   it; in the “Getting started” vignette, where the contamination comes
   from and what DecontX and DecontPro estimate.
-
-## decontX 1.11.38
-
 - A new “Getting started” vignette,
   [`vignette("decontX", package = "decontX")`](https://campbio.github.io/decontX/dev/articles/decontX.md),
   gives a short overview of DecontX and DecontPro, when to use each, and
@@ -22,9 +118,6 @@
   release, and <https://campbio.github.io/decontX/dev/> for the
   development version. Its address is in DESCRIPTION and the README
   ([\#84](https://github.com/campbio/decontX/issues/84)).
-
-## decontX 1.11.37
-
 - [`decontX()`](https://campbio.github.io/decontX/dev/reference/decontX.md)
   on a SingleCellExperiment with several batches now names the columns
   of each `decontX_<batch>_UMAP` `DecontX_UMAP_1` and `DecontX_UMAP_2`,
@@ -51,9 +144,6 @@
 - The README installs the development version from the `devel` branch.
   `install_github("campbio/decontX")` installs the current release
   ([\#137](https://github.com/campbio/decontX/issues/137)).
-
-## decontX 1.11.36
-
 - [`decontX()`](https://campbio.github.io/decontX/dev/reference/decontX.md)
   now matches the barcodes of `background` to the cells within each
   batch when `batch` and `bgBatch` are given. Before, a barcode that was
@@ -77,9 +167,6 @@
   help and vignette say that `background` barcodes are matched across
   all droplets, so with several samples they must be unique across
   samples ([\#134](https://github.com/campbio/decontX/issues/134)).
-
-## decontX 1.11.35
-
 - [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
   now removes the called cells from `background`, as
   [`decontX()`](https://campbio.github.io/decontX/dev/reference/decontX.md)
