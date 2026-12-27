@@ -1,7 +1,7 @@
-comment:
-  layout: "reach, diff, flags, files"
-  behavior: default
-  require_changes: true
+# No PR comment: GitHub emails a notification for each one. The
+# codecov/project and codecov/patch checks below still report on the PRs
+# the test-coverage workflow runs on.
+comment: false
 
 coverage:
   precision: 2
