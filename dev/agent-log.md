@@ -27,25 +27,32 @@ it.
 ## 2026-12-29 — Bioconductor 3.25 devel-cycle audit
 
 - **Tools:** decontX 1.13.5 (b213a06). R-devel 4.7 (r91052) with the
-  Bioc 3.25 library made valid by `BiocManager::valid()`, plus
-  DelayedArray 0.41.2 from GitHub (the Bioc repo still serves 0.41.0;
-  the builders run 0.41.1 or later). BiocCheck 1.51.10, rstan 2.39.1,
-  StanHeaders 2.39.2, scrapper 1.9.2, Rcpp 1.1.2. Also R 4.6.1 with
-  rstan 2.39.1 and StanHeaders 2.39.2 in a scratch library over the
-  local 3.24 library. Upstream NEWS read from Bioconductor, CRAN and
-  GitHub.
-- **Errors:** none. On R-devel, `R CMD build` and `R CMD check` are
-  OK. The Bioc 3.25 report of 2026-12-28 shows 1.13.5 OK on nebbiolo1.
+  Bioc 3.25 library made valid by `BiocManager::valid()`, with a
+  scratch library holding DelayedArray 0.41.2 from GitHub ahead of it
+  on the library path (that setup loads 0.41.2; the Bioc repo still
+  serves 0.41.0, the builders run 0.41.1 or later). BiocCheck
+  1.51.10, rstan 2.39.1, StanHeaders 2.39.2, scrapper 1.9.2, Rcpp
+  1.1.2. Also R 4.6.1 with rstan 2.39.1 and StanHeaders 2.39.2 in a
+  scratch library over the local 3.24 library. Upstream NEWS read from
+  Bioconductor, CRAN and GitHub.
+- **Errors:** none in decontX. On R-devel, `R CMD build` and
+  `R CMD check` are OK. The Bioc 3.25 report of 2026-12-28 shows 1.13.5
+  OK on nebbiolo1. Its other errors are not decontX's: kjohnson3
+  (macOS) lacks MCMCprecision, rstan, scrapper, SeuratObject, RcppEigen
+  and StanHeaders; kunpeng2 last built 1.13.3 (2026-12-24), which still
+  called `DelayedArray::colsum()`; singleCellTK fails on all three
+  builders through its own dependencies.
 - **Warnings:** BiocCheck flags `src/stanExports_shrinkage.o` as over
   5MB. That object comes from BiocCheck's own install in its temporary
-  copy: the tarball (2.8 MB) contains no object files. The NOTEs are
-  the declined ones (#57: R version, function length), the 2-space
-  indentation (`.lintr`), `sapply()` in the generated
-  `R/stanmodels.R`, and a suggested ATACSeq biocView that doesn't
-  apply.
-- **rstan 2.39.1** (CRAN 2026-12-13, so release users of 1.12.1 get it
-  too): the regenerated Stan exports are identical to the committed
-  ones, all 860 tests pass with no warnings, and
+  copy: the tarball (2.8 MB) contains no object files. The seven
+  NOTEs are the declined or expected ones from #57 (R version,
+  function length, lines over 80 characters in generated files), the
+  2-space indentation (`.lintr`), `sapply()` in the generated
+  `R/stanmodels.R`, a suggested ATACSeq biocView that doesn't apply,
+  and the bioc-devel mailing-list subscription BiocCheck can't verify.
+- **Stan toolchain:** rstan 2.39.1 (CRAN 2026-12-13, so release users
+  of 1.12.1 get it too). The regenerated Stan exports are identical
+  to the committed ones, all 860 tests pass with no warnings, and
   `dev/check-decontpro-fit.R` removes 14.6% (ELBO -311,103; truth
   18.0%), against 14.9% (ELBO -312,180) with rstan 2.32.7.
 - **Deprecations:**
@@ -73,7 +80,7 @@ it.
   `write()` instead of `cat()`, with the same text (#76,
   `dev/plans/2026-11-04-core-decomposition.md`). celda's 3.25 check
   fails on its own best-chain test, already fixed on celda's GitHub
-  devel (celda#536, #537) but not yet pushed to Bioconductor. The
+  devel (celda#536, celda#537) but not yet pushed to Bioconductor. The
   local R 4.6 "3.24" library holds pre-release builds (for example
   DelayedArray 0.39.8), not the 3.24 releases.
 - **Local environment:** the clone's untracked `.Renviron` now picks the
