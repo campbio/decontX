@@ -86,7 +86,9 @@ it.
 - **Local environment:** the clone's untracked `.Renviron` now picks the
   library by R version (`~/Library/R/arm64/%v/bioc`, a symlink to
   `bioc-3.24` under 4.6 and `bioc-3.25` under 4.7).
-- **Issues/ADRs opened:** none yet; proposed to the maintainer.
+- **Issues/ADRs opened:** #171 (forceSymbols, waits for Rcpp 1.1.3)
+  and #172 (`type()`/`rowsum()` from their own packages, scater's
+  `assay.type`), 2026-12-29. No ADR.
 
 ## 2026-10-27 — Deep review (Phase 0)
 
