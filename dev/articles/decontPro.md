@@ -527,7 +527,7 @@ expression data with DecontPro. *Nucleic Acids Research*, 52(1), e4.
 `#>  [83] SingleCellExperiment_1.37.1 patchwork_1.3.2            `\
 `#>  [85] cli_3.6.6                   rappdirs_0.3.4             `\
 `#>  [87] textshaping_1.1.0           spam_2.11-4                `\
-`#>  [89] S4Arrays_1.15.5             dplyr_1.2.1                `\
+`#>  [89] S4Arrays_1.15.6             dplyr_1.2.1                `\
 `#>  [91] gtable_0.3.6                sass_0.5.0                 `\
 `#>  [93] digest_0.6.39               progressr_1.2.0            `\
 `#>  [95] SparseArray_1.15.0          rjson_0.2.23               `\

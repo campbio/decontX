@@ -682,7 +682,7 @@ references.
     ##  [5] scuttle_1.25.0              TENxPBMCData_1.33.0        
     ##  [7] HDF5Array_1.43.2            h5mread_1.7.1              
     ##  [9] rhdf5_2.59.6                DelayedArray_0.41.0        
-    ## [11] SparseArray_1.15.0          S4Arrays_1.15.5            
+    ## [11] SparseArray_1.15.0          S4Arrays_1.15.6            
     ## [13] abind_1.4-8                 Matrix_1.7-8               
     ## [15] SingleCellExperiment_1.37.1 SummarizedExperiment_1.45.1
     ## [17] Biobase_2.75.1              GenomicRanges_1.67.0       
@@ -713,7 +713,7 @@ references.
     ##  [52] rappdirs_0.3.4       loo_2.10.1           tools_4.7.0         
     ##  [55] vipor_0.4.7          otel_0.3.0           beeswarm_0.4.0      
     ##  [58] future.apply_1.21.0  MCMCprecision_0.4.2  glue_1.8.1          
-    ##  [61] dbscan_1.3.1         rhdf5filters_1.27.0  grid_4.7.0          
+    ##  [61] dbscan_1.3.2         rhdf5filters_1.27.0  grid_4.7.0          
     ##  [64] gtable_0.3.6         ScaledMatrix_1.23.0  BiocSingular_1.31.0 
     ##  [67] sp_2.2-4             XVector_0.55.0       ggrepel_0.9.8       
     ##  [70] BiocVersion_3.25.1   pillar_1.11.1        spam_2.11-4         

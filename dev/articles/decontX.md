@@ -189,11 +189,11 @@ Please cite the method you used:
 `#>  [9] scrapper_1.9.2              MCMCprecision_0.4.2        `\
 `#> [11] digest_0.6.39               dotCall64_1.2              `\
 `#> [13] lifecycle_1.0.5             StanHeaders_2.39.2         `\
-`#> [15] SeuratObject_5.4.0          dbscan_1.3.1               `\
+`#> [15] SeuratObject_5.4.0          dbscan_1.3.2               `\
 `#> [17] magrittr_2.0.5              compiler_4.7.0             `\
 `#> [19] rlang_1.3.0                 sass_0.5.0                 `\
 `#> [21] tools_4.7.0                 yaml_2.3.12                `\
-`#> [23] knitr_1.53                  S4Arrays_1.15.5            `\
+`#> [23] knitr_1.53                  S4Arrays_1.15.6            `\
 `#> [25] htmlwidgets_1.6.4           sp_2.2-4                   `\
 `#> [27] pkgbuild_1.4.8              DelayedArray_0.41.0        `\
 `#> [29] RColorBrewer_1.1-3          abind_1.4-8                `\
