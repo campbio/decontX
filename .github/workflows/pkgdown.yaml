@@ -93,6 +93,14 @@ jobs:
         # Resolve everything through BiocManager so versions stay coherent
         # with the container's Bioc (remotes only LISTS the deps).
         run: |
+          # Temporary: since 2026-12-30 CRAN's CDN (cloud.r-project.org) has
+          # answered some package files with broken redirects, so use CRAN's
+          # main server instead. Remove this block once bioc-devel passes
+          # without it.
+          cran <- BiocManager::repositories()[["CRAN"]]
+          if (startsWith(cran, "https://cloud.r-project.org")) {
+            options(repos = c(CRAN = "https://cran.r-project.org"))
+          }
           BiocManager::install(c("pkgdown", "remotes"), update = FALSE, ask = FALSE)
           deps <- remotes::local_package_deps(dependencies = TRUE)
           BiocManager::install(deps, update = FALSE, ask = FALSE)

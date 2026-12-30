@@ -38,6 +38,14 @@ jobs:
         # (remotes::install_deps compiles mismatched source versions and
         # breaks, e.g. S4Vectors lazy-load failures)
         run: |
+          # Temporary: since 2026-12-30 CRAN's CDN (cloud.r-project.org) has
+          # answered some package files with broken redirects, so use CRAN's
+          # main server instead. Remove this block once bioc-devel passes
+          # without it.
+          cran <- BiocManager::repositories()[["CRAN"]]
+          if (startsWith(cran, "https://cloud.r-project.org")) {
+            options(repos = c(CRAN = "https://cran.r-project.org"))
+          }
           BiocManager::install(c("BiocCheck", "remotes"), update = FALSE, ask = FALSE)
           deps <- remotes::local_package_deps(dependencies = TRUE)
           BiocManager::install(deps, update = FALSE, ask = FALSE)
