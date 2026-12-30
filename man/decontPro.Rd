@@ -154,6 +154,14 @@ droplets of these estimates are named by the row and column names of
 \description{
 Decontaminate using decontPro
 }
+\details{
+decontPro warns when it removes more than half of all the
+counts as ambient or background. This can be right for very contaminated
+data, but it can also mean that the fit failed, that \code{cellType}
+doesn't fit the data, or that \code{deltaSd} or \code{backgroundSd} is
+too large. Check such a result with \code{\link{plotDensity}} before
+using it.
+}
 \examples{
 # Simulated counts of 10 ADTs (rows) in 8 droplets (columns)
 set.seed(1)

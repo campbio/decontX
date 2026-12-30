@@ -1,3 +1,11 @@
+# decontX 1.13.7
+
+* `decontPro()` now warns when it removes more than half of all the counts
+as ambient or background. This can be right for very contaminated data,
+but it can also mean that the fit failed, as in decontX 1.12.0 on large
+ADT panels (#153), that the cell types don't fit the data, or that the
+priors are too large. Results are unchanged (#156).
+
 # decontX 1.13.6
 
 * decontX now calls `type()` and `rowsum()` from BiocGenerics and
