@@ -206,8 +206,8 @@ out <- decontPro(counts, cellTypes, background = emptyDroplets)
 #> Chain 1: 
 #> Chain 1: 
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 5.9e-05 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.59 seconds.
+#> Chain 1: Gradient evaluation took 0.000103 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.03 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 

@@ -450,7 +450,7 @@ expression data with DecontPro. *Nucleic Acids Research*, 52(1), e4.
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R Under development (unstable) (2026-12-23 r91149)`\
+`#> R Under development (unstable) (2026-12-28 r91183)`\
 `#> Platform: x86_64-pc-linux-gnu`\
 `#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
@@ -480,7 +480,7 @@ expression data with DecontPro. *Nucleic Acids Research*, 52(1), e4.
 `#>  [7] IRanges_2.49.0              S4Vectors_0.53.2           `\
 `#>  [9] BiocGenerics_0.61.1         generics_0.1.4             `\
 `#> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          `\
-`#> [13] decontX_1.13.5              BiocStyle_2.43.3           `\
+`#> [13] decontX_1.13.6              BiocStyle_2.43.3           `\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#>   [1] DBI_1.4.0                   httr2_1.3.0                `\

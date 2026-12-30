@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">decontX</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.13.5</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.13.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,11 @@
       <small>Source: <a href="https://github.com/campbio/decontX/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.6" id="decontx-1136">decontX 1.13.6<a class="anchor" aria-label="anchor" href="#decontx-1136"></a></h2>
+<ul><li>decontX now calls <code>type()</code> and <code><a href="https://rdrr.io/r/base/rowsum.html" class="external-link">rowsum()</a></code> from BiocGenerics and S4Arrays, the packages that define them. It no longer relies on DelayedArray re-exporting them, which DelayedArray 0.41.1 stopped doing for <code>colsum()</code> (fixed in 1.13.4). BiocGenerics and S4Arrays are new in Imports, but DelayedArray already depends on both, so nothing new is installed. Results are unchanged (<a href="https://github.com/campbio/decontX/issues/172" class="external-link">#172</a>).</li>
+<li>With <code>legacyInit = TRUE</code>, <code><a href="https://rdrr.io/pkg/scater/man/runUMAP.html" class="external-link">scater::calculateUMAP()</a></code> now gets the log-normalized counts through <code>assay.type</code>, the current name of its <code>exprs_values</code> argument. Results are unchanged (<a href="https://github.com/campbio/decontX/issues/172" class="external-link">#172</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.13.5" id="decontx-1135">decontX 1.13.5<a class="anchor" aria-label="anchor" href="#decontx-1135"></a></h2>
 <ul><li>scran is no longer in Suggests. decontX hasn’t used it since before its first Bioconductor release; <code>legacyInit = TRUE</code> needs only scater. scran isn’t available on Bioconductor 3.25, which stopped the development website from building.</li>

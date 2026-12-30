@@ -156,7 +156,7 @@ Please cite the method you used:
 
 \
 [`sessionInfo`](https://rdrr.io/r/utils/sessionInfo.html)`(``)`\
-`#> R Under development (unstable) (2026-12-23 r91149)`\
+`#> R Under development (unstable) (2026-12-28 r91183)`\
 `#> Platform: x86_64-pc-linux-gnu`\
 `#> Running under: Ubuntu 26.04.1 LTS`\
 `#> `\
@@ -179,7 +179,7 @@ Please cite the method you used:
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] decontX_1.13.5   BiocStyle_2.43.3`\
+`#> [1] decontX_1.13.6   BiocStyle_2.43.3`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#>  [1] tidyselect_1.2.1            dplyr_1.2.1                `\
