@@ -1005,6 +1005,17 @@ test_that("decontPro warns when it removes most of the counts (#156)", {
   # A normal fit can remove nearly all of a few droplets' counts
   native <- c(0.01, 0.01, rep(0.9, 6))
   expect_no_warning(decontPro(p$counts, p$k, verbose = FALSE))
+
+  # The share is over all counts, not the mean of the droplets' shares:
+  # here 6 shallow droplets lose nearly everything and 2 deep ones little
+  deep <- p$counts
+  deep[, 7:8] <- deep[, 7:8] * 100L
+  native <- c(rep(0.01, 6), 0.95, 0.95)
+  expect_no_warning(decontPro(deep, p$k, verbose = FALSE))
+
+  # A share that can't be computed doesn't lose the finished fit
+  native <- rep(NaN, 8)
+  expect_no_error(decontPro(p$counts, p$k, verbose = FALSE))
 })
 
 test_that("decontPro passes iter and seed to rstan and checks them", {

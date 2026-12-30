@@ -366,7 +366,7 @@ setMethod("decontPro", "ANY", function(filtered_counts,
   dat$cell_type_order <- cellType$order
   re <- .processStanVbOut(out, dat)
   .warnMostRemoved(
-    re$ambient_counts, re$background_counts, counts, args$argNames
+    re$ambient_counts, re$background_counts, sum(OC), args$argNames
   )
 
 
@@ -378,11 +378,12 @@ setMethod("decontPro", "ANY", function(filtered_counts,
 # failed fit removed 96% and nothing said so. The share is taken over all
 # droplets because a normal fit can remove nearly all the counts of a few
 # droplets. The default priors removed at most 26% of the counts on real
-# data, and the failed fits of ADR-0011 at least 57%. `argNames` holds the
-# names the user gave the arguments.
-.warnMostRemoved <- function(ambient, background, counts, argNames) {
-  removed <- (sum(ambient) + sum(background)) / sum(counts)
-  if (removed > 0.5) {
+# data, and the failed fits of ADR-0011 at least 56.8%. `total` is the
+# total of all counts; `argNames` holds the names the user gave the
+# arguments.
+.warnMostRemoved <- function(ambient, background, total, argNames) {
+  removed <- (sum(ambient) + sum(background)) / total
+  if (isTRUE(removed > 0.5)) {
     warning(
       "decontPro removed ", round(100 * removed, 1), "% of the counts as ",
       "ambient or background. This can be right for very contaminated ",
