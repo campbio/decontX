@@ -635,9 +635,9 @@ plotDecontXMarkerExpression <- function(x, markers, groupClusters = NULL,
   counts <- counts >= threshold
   # One row per cell type and one column per cell: an ordinary matrix, as
   # rowsum() already returns by default, even when a realization backend
-  # is set. rowsum() is called from S4Arrays, which defines it. Its
-  # columns are summed by cluster with base R, because DelayedArray no
-  # longer re-exports colsum() (Bioconductor 3.25)
+  # is set. The matrix's columns are summed by cluster with base R,
+  # because DelayedArray no longer re-exports colsum() (Bioconductor
+  # 3.25). rowsum() is called from S4Arrays, which defines it.
   countsByMarker <- as.matrix(
     S4Arrays::rowsum(counts + 0, geneMarkerCellTypeIndex)
   )
