@@ -691,7 +691,8 @@ test_that("decontPro's model maps r with stick-breaking", {
   # which moved decontPro's fits on large ADT panels (#153)
   p <- refProData()
   local_mocked_bindings(
-    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output
+    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output,
+    .warnMostRemoved = function(...) NULL
   )
   fit <- quietStan(decontPro(p$counts, p$k, 1e-2, 1e-2))
   # 4 cell types x 9 free values; the last row is the start, 0
@@ -711,7 +712,8 @@ test_that("decontPro fits 2 ADTs, one free value per profile", {
   p <- refProData()
   counts <- p$counts[1:2, ]
   local_mocked_bindings(
-    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output
+    .processStanVbOut = function(stan_vb_output, dat) stan_vb_output,
+    .warnMostRemoved = function(...) NULL
   )
   fit <- quietStan(decontPro(counts, p$k, 1e-2, 1e-2))
   y <- matrix(c(-1, 0, 0.5, 2), ncol = 1)
@@ -949,6 +951,71 @@ test_that("decontPro verbose = FALSE also silences its own log", {
   expect_silent(
     decontPro(p$counts, p$k, background = extra, verbose = FALSE)
   )
+})
+
+test_that("decontPro warns when it removes most of the counts (#156)", {
+  # Stan is mocked out: each droplet keeps the share `native` of its
+  # counts, and the rest is split evenly into ambient and background
+  p <- refProData()
+  native <- NULL
+  local_mocked_bindings(
+    .callStanVb = function(data, initial_condition, ...) NULL,
+    .processStanVbOut = function(stan_vb_output, dat) {
+      kept <- sweep(dat$counts, 2, native, "*")
+      removed <- dat$counts - kept
+      list(
+        decontaminated_counts = kept,
+        ambient_counts = removed / 2,
+        background_counts = removed / 2
+      )
+    }
+  )
+
+  # It warns with verbose = FALSE too, and still returns the result
+  native <- rep(0.04, 8)
+  expect_warning(
+    out <- decontPro(p$counts, p$k, verbose = FALSE),
+    regexp = paste0(
+      "removed 96% of the counts.*'cellType' doesn't fit.*",
+      "'deltaSd' or 'backgroundSd' is too large"
+    )
+  )
+  expect_equal(out$decontaminated_counts, p$counts * 0.04)
+
+  # The message names the arguments as the user gave them
+  expect_warning(
+    decontPro(p$counts,
+      cell_type = p$k, delta_sd = 2e-5, background_sd = 2e-6,
+      verbose = FALSE
+    ),
+    regexp = "'cell_type' doesn't fit.*'delta_sd' or 'background_sd' is"
+  )
+
+  # Just over half
+  native <- rep(0.499, 8)
+  expect_warning(
+    decontPro(p$counts, p$k, verbose = FALSE),
+    regexp = "removed 50.1% of the counts"
+  )
+
+  # Exactly half isn't most
+  native <- rep(0.5, 8)
+  expect_no_warning(decontPro(p$counts, p$k, verbose = FALSE))
+
+  # A normal fit can remove nearly all of a few droplets' counts
+  native <- c(0.01, 0.01, rep(0.9, 6))
+  expect_no_warning(decontPro(p$counts, p$k, verbose = FALSE))
+
+  # The share is over all counts, not the mean of the droplets' shares:
+  # here 6 shallow droplets lose nearly everything and 2 deep ones little
+  deep <- p$counts
+  deep[, 7:8] <- deep[, 7:8] * 100L
+  native <- c(rep(0.01, 6), 0.95, 0.95)
+  expect_no_warning(decontPro(deep, p$k, verbose = FALSE))
+
+  # A share that can't be computed doesn't lose the finished fit
+  native <- rep(NaN, 8)
+  expect_no_error(decontPro(p$counts, p$k, verbose = FALSE))
 })
 
 test_that("decontPro passes iter and seed to rstan and checks them", {

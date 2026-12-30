@@ -309,6 +309,12 @@ that are too large remove real signal: at 10 times the defaults, the middle
 CD4 peak is pushed down toward zero, and the high CD14 peak of the
 monocytes shrinks.
 
+DecontPro warns when it removes more than half of all the counts. This can
+be right for very contaminated data, but it can also mean that the fit
+failed, that the cell types don't fit the data, or that the priors are too
+large, so check the densities before using such a result. No warning
+doesn't mean that the priors are right.
+
 The decontaminated counts can also be compared within each cell type:
 
 ```{r box_by_cell_type, fig.width=8, fig.height=6}

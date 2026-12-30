@@ -61,6 +61,13 @@
 #' @param verbose Whether to print messages and Stan's progress. With
 #' \code{FALSE}, Stan's output is shown only if the fit fails. Default TRUE.
 #'
+#' @details decontPro warns when it removes more than half of all the
+#' counts as ambient or background. This can be right for very contaminated
+#' data, but it can also mean that the fit failed, that \code{cellType}
+#' doesn't fit the data, or that \code{deltaSd} or \code{backgroundSd} is
+#' too large. Check such a result with \code{\link{plotDensity}} before
+#' using it.
+#'
 #' @return A list. Each count of \code{filtered_counts} is split into three
 #' parts, which add up to it:
 #' \describe{
@@ -358,9 +365,35 @@ setMethod("decontPro", "ANY", function(filtered_counts,
   dat$cell_type_labels <- cellType$labels
   dat$cell_type_order <- cellType$order
   re <- .processStanVbOut(out, dat)
+  .warnMostRemoved(
+    re$ambient_counts, re$background_counts, sum(OC), args$argNames
+  )
 
 
   re
+}
+
+
+# Warns when more than half of all counts were removed (#156). In #153 a
+# failed fit removed 96% and nothing said so. The share is taken over all
+# droplets because a normal fit can remove nearly all the counts of a few
+# droplets. The default priors removed at most 26% of the counts on real
+# data, and the failed fits of ADR-0011 at least 56.8%. `total` is the
+# total of all counts; `argNames` holds the names the user gave the
+# arguments.
+.warnMostRemoved <- function(ambient, background, total, argNames) {
+  removed <- (sum(ambient) + sum(background)) / total
+  if (isTRUE(removed > 0.5)) {
+    warning(
+      "decontPro removed ", round(100 * removed, 1), "% of the counts as ",
+      "ambient or background. This can be right for very contaminated ",
+      "data, but it can also mean that the fit failed, that '",
+      argNames[["cellType"]], "' doesn't fit the data, or that '",
+      argNames[["deltaSd"]], "' or '", argNames[["backgroundSd"]],
+      "' is too large. Check the result with plotDensity() before using it.",
+      call. = FALSE
+    )
+  }
 }
 
 
