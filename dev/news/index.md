@@ -1,5 +1,16 @@
 # Changelog
 
+## decontX 1.13.7
+
+- [`decontPro()`](https://campbio.github.io/decontX/dev/reference/decontPro.md)
+  now warns when it removes more than half of all the counts as ambient
+  or background. This can be right for very contaminated data, but it
+  can also mean that the fit failed, as in decontX 1.12.0 on large ADT
+  panels ([\#153](https://github.com/campbio/decontX/issues/153)), that
+  the cell types don’t fit the data, or that the priors are too large.
+  Results are unchanged
+  ([\#156](https://github.com/campbio/decontX/issues/156)).
+
 ## decontX 1.13.6
 
 - decontX now calls `type()` and

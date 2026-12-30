@@ -79,14 +79,14 @@ sce <- decontX(sce)
 #> --------------------------------------------------
 #> Starting DecontX
 #> --------------------------------------------------
-#> Wed Dec 30 15:27:52 2026 .. Analyzing all cells
-#> Wed Dec 30 15:27:52 2026 .... Converting to sparse matrix
-#> Wed Dec 30 15:27:52 2026 .... Generating UMAP and estimating cell types
-#> Wed Dec 30 15:27:52 2026 .... Estimating contamination
-#> Wed Dec 30 15:27:52 2026 ...... Completed iteration: 9 | converge: 0.0008735
-#> Wed Dec 30 15:27:52 2026 .. Calculating final decontaminated matrix
+#> Wed Dec 30 19:48:24 2026 .. Analyzing all cells
+#> Wed Dec 30 19:48:24 2026 .... Converting to sparse matrix
+#> Wed Dec 30 19:48:24 2026 .... Generating UMAP and estimating cell types
+#> Wed Dec 30 19:48:24 2026 .... Estimating contamination
+#> Wed Dec 30 19:48:24 2026 ...... Completed iteration: 9 | converge: 0.0008735
+#> Wed Dec 30 19:48:24 2026 .. Calculating final decontaminated matrix
 #> --------------------------------------------------
-#> Completed DecontX. Total time: 0.3132474 secs
+#> Completed DecontX. Total time: 0.2431605 secs
 #> --------------------------------------------------
 
 # Plot contamination on UMAP

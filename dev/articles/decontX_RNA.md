@@ -689,7 +689,7 @@ references.
     ## [19] Seqinfo_1.5.0               IRanges_2.49.0             
     ## [21] S4Vectors_0.53.2            BiocGenerics_0.61.1        
     ## [23] generics_0.1.4              MatrixGenerics_1.27.0      
-    ## [25] matrixStats_1.6.0           decontX_1.13.6             
+    ## [25] matrixStats_1.6.0           decontX_1.13.7             
     ## [27] BiocStyle_2.43.3           
     ## 
     ## loaded via a namespace (and not attached):

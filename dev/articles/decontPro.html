@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">decontX</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.13.6</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.13.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -408,6 +408,11 @@ toward zero. The middle peak gets a little lower here but stays in
 place. Priors that are too large remove real signal: at 10 times the
 defaults, the middle CD4 peak is pushed down toward zero, and the high
 CD14 peak of the monocytes shrinks.</p>
+<p>DecontPro warns when it removes more than half of all the counts.
+This can be right for very contaminated data, but it can also mean that
+the fit failed, that the cell types don’t fit the data, or that the
+priors are too large, so check the densities before using such a result.
+No warning doesn’t mean that the priors are right.</p>
 <p>The decontaminated counts can also be compared within each cell
 type:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -566,7 +571,7 @@ for DecontX.</p>
 <span><span class="co">#&gt;  [7] IRanges_2.49.0              S4Vectors_0.53.2           </span></span>
 <span><span class="co">#&gt;  [9] BiocGenerics_0.61.1         generics_0.1.4             </span></span>
 <span><span class="co">#&gt; [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          </span></span>
-<span><span class="co">#&gt; [13] decontX_1.13.6              BiocStyle_2.43.3           </span></span>
+<span><span class="co">#&gt; [13] decontX_1.13.7              BiocStyle_2.43.3           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;   [1] DBI_1.4.0                   httr2_1.3.0                </span></span>

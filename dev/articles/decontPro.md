@@ -320,6 +320,12 @@ place. Priors that are too large remove real signal: at 10 times the
 defaults, the middle CD4 peak is pushed down toward zero, and the high
 CD14 peak of the monocytes shrinks.
 
+DecontPro warns when it removes more than half of all the counts. This
+can be right for very contaminated data, but it can also mean that the
+fit failed, that the cell types don’t fit the data, or that the priors
+are too large, so check the densities before using such a result. No
+warning doesn’t mean that the priors are right.
+
 The decontaminated counts can also be compared within each cell type:
 
 \
@@ -480,7 +486,7 @@ expression data with DecontPro. *Nucleic Acids Research*, 52(1), e4.
 `#>  [7] IRanges_2.49.0              S4Vectors_0.53.2           `\
 `#>  [9] BiocGenerics_0.61.1         generics_0.1.4             `\
 `#> [11] MatrixGenerics_1.27.0       matrixStats_1.6.0          `\
-`#> [13] decontX_1.13.6              BiocStyle_2.43.3           `\
+`#> [13] decontX_1.13.7              BiocStyle_2.43.3           `\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#>   [1] DBI_1.4.0                   httr2_1.3.0                `\

@@ -179,6 +179,16 @@ add up to it:
   ADTs and droplets of these estimates are named by the row and column
   names of `filtered_counts`, if it has them.
 
+## Details
+
+decontPro warns when it removes more than half of all the counts as
+ambient or background. This can be right for very contaminated data, but
+it can also mean that the fit failed, that `cellType` doesn't fit the
+data, or that `deltaSd` or `backgroundSd` is too large. Check such a
+result with
+[`plotDensity`](https://campbio.github.io/decontX/dev/reference/plotDensity.md)
+before using it.
+
 ## Examples
 
 ``` r
@@ -206,8 +216,8 @@ out <- decontPro(counts, cellTypes, background = emptyDroplets)
 #> Chain 1: 
 #> Chain 1: 
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000103 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.03 seconds.
+#> Chain 1: Gradient evaluation took 8.9e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.89 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
