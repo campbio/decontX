@@ -1318,13 +1318,15 @@ test_that("the seed reaches both of runUmap's seeds", {
   expect_identical(seeds, c(FALSE, FALSE))
 })
 
-test_that("numThreads reaches the legacy UMAP", {
+test_that("numThreads and the logcounts assay reach the legacy UMAP", {
   skip_if_not_installed("scater")
   d <- refData()
   threads <- NULL
+  assayType <- NULL
   local_mocked_bindings(
-    calculateUMAP = function(x, ..., n_threads) {
+    calculateUMAP = function(x, ..., n_threads, assay.type = NULL) {
       threads <<- n_threads
+      assayType <<- assay.type
       matrix(0, ncol(x), 2)
     },
     .package = "scater"
@@ -1334,6 +1336,8 @@ test_that("numThreads reaches the legacy UMAP", {
     verbose = FALSE
   ))
   expect_identical(threads, 3)
+  # assay.type, not the older exprs_values name (#172)
+  expect_identical(assayType, "logcounts")
 })
 
 test_that("numThreads > 1 gives the same legacy results with z", {
