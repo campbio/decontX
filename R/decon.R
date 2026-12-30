@@ -1082,7 +1082,7 @@ setMethod("decontX", "ANY", function(x,
   }
   isDelayed <- methods::is(x, "DelayedMatrix") ||
     (methods::is(x, "SparseArray") && length(dim(x)) == 2)
-  isDelayed && DelayedArray::type(x) %in% c("double", "integer")
+  isDelayed && BiocGenerics::type(x) %in% c("double", "integer")
 }
 
 ## Stops unless x is one of those classes; 'what' names it in the message
@@ -1096,7 +1096,7 @@ setMethod("decontX", "ANY", function(x,
     found <- paste(typeof(x), "matrix")
   } else if (methods::is(x, "DelayedArray") ||
                methods::is(x, "SparseArray")) {
-    found <- paste(DelayedArray::type(x), found)
+    found <- paste(BiocGenerics::type(x), found)
   }
   stop(
     what, " must be ", choices, "a numeric matrix, a sparse matrix or a ",
@@ -1325,7 +1325,7 @@ setMethod("decontX", "ANY", function(x,
     scater::calculateUMAP(sce,
       ntop = varGenes,
       n_threads = numThreads,
-      exprs_values = "logcounts"
+      assay.type = "logcounts"
     )
   )
 

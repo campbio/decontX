@@ -1,3 +1,14 @@
+# decontX 1.13.6
+
+* decontX now calls `type()` and `rowsum()` from BiocGenerics and
+S4Arrays, the packages that define them, instead of through DelayedArray,
+so a later DelayedArray release can't break them the way DelayedArray
+0.41.1 broke `colsum()` (fixed in 1.13.4). With `legacyInit = TRUE`, `scater::calculateUMAP()`
+now gets its input through `assay.type`, the current name of
+`exprs_values`. BiocGenerics and S4Arrays are new in Imports, but
+DelayedArray already depends on both, so nothing new is installed.
+Results are unchanged (#172).
+
 # decontX 1.13.5
 
 * scran is no longer in Suggests. decontX hasn't used it since before its
